@@ -1,0 +1,118 @@
+---
+// Ofertas como cupones recortables + acceso a los mangas más baratos.
+import Portada from '../Portada.astro';
+import Icono from '../Icono.astro';
+import { PRODUCTOS, varios } from '../../datos/catalogo.js';
+import { nombreGrupo, nombreUniverso, urlCatalogo } from '../../datos/universos.js';
+import { precio } from '../../lib/formato.js';
+
+const ofertas = PRODUCTOS.filter((p) => p.dcto > 0).sort((a, b) => b.dcto - a.dcto);
+const mangas = PRODUCTOS.filter((p) => p.u === 'manga' && p.precio);
+const desde = Math.min(...mangas.map((p) => p.precio));
+const cuantos = mangas.filter((p) => p.precio === desde).length;
+const abanico = varios(['chainsaw-man-01', 'one-piece-01', 'demon-slayer-kimetsu-no-yaiba-01']);
+---
+<section class="sec ofertas" id="ofertas">
+  <div class="caja">
+    <header class="tit ver">
+      <div>
+        <p class="rotulo">Precio de amigo</p>
+        <h2 class="pop tit__h">Ofertas para <mark>recortar</mark></h2>
+      </div>
+      <a class="tit__mas" href={urlCatalogo({ oferta: 1 })}>Ver todas las ofertas<Icono n="flecha" /></a>
+    </header>
+
+    <div class="ofertas__rejilla">
+      {ofertas.map((p) => (
+        <div class="cupon-sombra ver">
+          <article class="cupon" data-u={p.u}>
+            <a class="cupon__img" href={`/producto/${p.slug}/`} tabindex="-1" aria-hidden="true"><Portada p={p} alt="" /></a>
+            <div class="cupon__txt">
+              <span class="cupon__dcto">-{p.dcto}%</span>
+              <span class="cupon__etq">{nombreUniverso(p.u)} · {nombreGrupo(p.g)}</span>
+              <h3 class="cupon__tit"><a href={`/producto/${p.slug}/`}>{p.titulo}</a></h3>
+              <p class="cupon__precio"><b>{precio(p.precio)}</b><s>{precio(p.antes)}</s></p>
+              <button class="btn btn--tinta btn--ch" type="button" data-agregar={p.slug}>Aprovechar<Icono n="mas" /></button>
+            </div>
+          </article>
+        </div>
+      ))}
+
+      <a class="desde ver" href={urlCatalogo({ u: 'manga', o: 'barato' })} data-u="manga">
+        <span class="desde__jp" aria-hidden="true">マンガ</span>
+        <span class="desde__txt">
+          <small>Mangas desde</small>
+          <b class="pop">{precio(desde)}</b>
+          <span>{cuantos} tomos a ese precio para empezar o seguir serie.</span>
+        </span>
+        <span class="desde__abanico" aria-hidden="true">
+          {abanico.map((p) => <Portada p={p} alt="" />)}
+        </span>
+        <span class="desde__ir">Ver los más económicos<Icono n="flecha" /></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ofertas__rejilla { display: grid; grid-template-columns: 1fr 1fr 0.92fr; gap: clamp(18px, 2.4vw, 30px); align-items: stretch; }
+
+  /* Cupón: la sombra va por fuera porque la máscara recorta las muescas */
+  .cupon-sombra { filter: drop-shadow(6px 6px 0 var(--rojo)); display: flex; }
+  .cupon {
+    --corte: 40%;
+    flex: 1; display: grid; grid-template-columns: var(--corte) 1fr; background: var(--amarillo); color: #000; border-radius: 16px;
+    -webkit-mask: radial-gradient(circle 13px at var(--corte) 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at var(--corte) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+    mask: radial-gradient(circle 13px at var(--corte) 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at var(--corte) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+    transition: transform 0.3s var(--suave);
+  }
+  .cupon-sombra:hover .cupon { transform: rotate(-1.2deg) translateY(-4px); }
+  .cupon__img { display: grid; place-items: center; padding: 22px 16px 22px 22px; }
+  .cupon__img :global(.portada) { transform: rotate(-5deg); box-shadow: 0 0 0 2px #000, 5px 6px 0 rgba(0, 0, 0, 0.3); transition: transform 0.3s var(--suave); }
+  .cupon-sombra:hover .cupon__img :global(.portada) { transform: rotate(-2deg) scale(1.05); }
+  .cupon__txt { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 22px 22px 22px 20px; border-left: 3px dashed rgba(0, 0, 0, 0.6); min-width: 0; }
+  .cupon__dcto { font: 400 clamp(3rem, 5vw, 4.4rem)/0.82 var(--f-comic); letter-spacing: 0.02em; color: var(--rojo); text-shadow: 3px 3px 0 #000; }
+  .cupon__etq { margin-top: 8px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; }
+  .cupon__tit { font-weight: 900; font-stretch: 74%; font-style: italic; text-transform: uppercase; font-size: 1.35rem; line-height: 1; }
+  .cupon__tit a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .cupon__precio { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin-bottom: 8px; }
+  .cupon__precio b { font-weight: 900; font-stretch: 74%; font-size: 1.6rem; }
+  .cupon__precio s { font-size: 0.95rem; opacity: 0.65; }
+  .cupon__txt :global(.btn) { margin-top: auto; --b-sombra: var(--rojo); }
+
+  /* «Mangas desde…» */
+  .desde {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-height: 270px; padding: 24px 24px 70px;
+    border-radius: 16px; background: var(--papel); color: var(--tinta); border: 3px solid #000;
+    box-shadow: 6px 6px 0 var(--amarillo); transition: transform 0.3s var(--suave), box-shadow 0.3s var(--suave);
+  }
+  .desde:hover, .desde:focus-visible { transform: translate(-3px, -3px); box-shadow: 10px 10px 0 var(--amarillo); }
+  .desde__jp { position: absolute; z-index: -1; right: 12px; top: 12px; writing-mode: vertical-rl; font: 400 2.4rem/1 var(--f-jp); color: var(--rojo); opacity: 0.2; }
+  .desde__txt { display: grid; gap: 4px; max-width: 50%; }
+  .desde__txt small { font: 400 1.25rem/1 var(--f-comic); letter-spacing: 0.06em; text-transform: uppercase; color: var(--rojo); }
+  .desde__txt b { font-size: clamp(2.8rem, 4.6vw, 4rem); white-space: nowrap; }
+  .desde__txt > span { margin-top: 6px; font-size: 0.9rem; font-weight: 600; color: var(--grafito); }
+  .desde__abanico { position: absolute; z-index: 0; right: -1%; bottom: 2%; display: flex; width: 42%; }
+  .desde__abanico :global(.portada) { width: 46%; flex: none; margin-left: -16%; box-shadow: 0 0 0 2px #000, 0 14px 18px -8px rgba(0, 0, 0, 0.7); transition: transform 0.4s var(--suave); }
+  .desde__abanico :global(.portada:nth-child(1)) { transform: rotate(-12deg) translateY(6%); }
+  .desde__abanico :global(.portada:nth-child(2)) { transform: rotate(0deg) translateY(-8%); z-index: 1; }
+  .desde__abanico :global(.portada:nth-child(3)) { transform: rotate(12deg) translateY(8%); }
+  .desde:hover .desde__abanico :global(.portada:nth-child(2)) { transform: translateY(-18%) scale(1.05); }
+  /* Franja inferior: las portadas asoman por detrás, como un tiquete */
+  .desde__ir {
+    position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 22px; background: #000; color: var(--amarillo); font-weight: 900; font-stretch: 82%; text-transform: uppercase; letter-spacing: 0.07em; font-size: 0.86rem;
+  }
+  .desde__ir :global(.ico) { transition: transform 0.25s var(--suave); }
+  .desde:hover .desde__ir :global(.ico) { transform: translateX(6px); }
+
+  @media (max-width: 1100px) {
+    .ofertas__rejilla { grid-template-columns: 1fr 1fr; }
+    .desde { grid-column: 1 / -1; min-height: 230px; }
+    .desde__abanico { width: 24%; right: 4%; }
+  }
+  @media (max-width: 700px) {
+    .ofertas__rejilla { grid-template-columns: 1fr; }
+    .desde__abanico { width: 46%; right: -3%; }
+  }
+</style>

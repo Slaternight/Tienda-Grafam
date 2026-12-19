@@ -1,0 +1,31 @@
+---
+// Aproximación tipográfica del logo de Grafam para la maqueta.
+// Al pasar a producción se reemplaza por el vector oficial de la marca.
+const { class: clase = '' } = Astro.props;
+---
+<a class:list={['logo', clase]} href="/" aria-label="Grafam ComicShop, ir al inicio">
+  <span class="logo__ovalo" aria-hidden="true"><span>Gf</span></span>
+  <span class="logo__txt" aria-hidden="true"><b>Grafam</b><i>ComicShop</i></span>
+</a>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+  .logo__ovalo {
+    display: grid; place-items: center; width: 60px; height: 41px; border-radius: 50%;
+    background: var(--rojo); transform: rotate(-7deg); transition: transform 0.3s var(--suave);
+  }
+  .logo:hover .logo__ovalo { transform: rotate(-7deg) scale(1.08); }
+  .logo__ovalo span {
+    font-weight: 900; font-stretch: 125%; font-style: italic; font-size: 1.42rem; line-height: 1; letter-spacing: -0.07em;
+    color: #fff; transform: rotate(7deg) translate(-1px, -1px);
+  }
+  .logo__txt { display: grid; line-height: 1; }
+  .logo__txt b { font-weight: 900; font-stretch: 125%; font-style: italic; font-size: 1.5rem; letter-spacing: -0.03em; }
+  .logo__txt i { justify-self: end; margin-top: -3px; font-family: var(--f-firma); font-style: normal; font-size: 0.98rem; color: var(--rojo); }
+  @media (max-width: 520px) {
+    .logo__ovalo { width: 50px; height: 34px; }
+    .logo__ovalo span { font-size: 1.18rem; }
+    .logo__txt b { font-size: 1.22rem; }
+    .logo__txt i { font-size: 0.82rem; }
+  }
+</style>

@@ -1,0 +1,16 @@
+---
+// Fila de tarjetas que se desliza. Las flechas las maneja el guion global de Base.astro.
+import Icono from './Icono.astro';
+const { etiqueta = 'Productos' } = Astro.props;
+---
+<div class="carril" data-carril>
+  <div class="carril__pista" data-pista tabindex="0" role="group" aria-label={etiqueta}><slot /></div>
+  <div class="carril__flechas">
+    <button class="carril__btn" type="button" data-carril-mover="-1" aria-label="Ver anteriores" disabled><Icono n="atras" /></button>
+    <button class="carril__btn" type="button" data-carril-mover="1" aria-label="Ver siguientes"><Icono n="flecha" /></button>
+  </div>
+</div>
+
+<style>
+  .carril__flechas { justify-content: flex-end; margin-top: 2px; }
+</style>

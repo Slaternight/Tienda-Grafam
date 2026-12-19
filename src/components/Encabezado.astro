@@ -1,0 +1,190 @@
+---
+import Logo from './Logo.astro';
+import Icono from './Icono.astro';
+import { UNIVERSOS, urlCatalogo } from '../datos/universos.js';
+import { TIENDA, enlaceWhatsapp } from '../config.js';
+
+const avisos = [
+  'Cómics y mangas 100 % originales',
+  'Envíos a toda Colombia desde Medellín',
+  'Más de 20 años entre viñetas',
+  'Distribuidor exclusivo de Panini España para Colombia',
+];
+---
+<div class="tira">
+  <div class="caja tira__fila">
+    <p class="tira__msj" aria-live="off"><Icono n="rayo" /><span data-avisos={JSON.stringify(avisos)}>{avisos[0]}</span></p>
+    <nav class="tira__nav" aria-label="Secundaria">
+      <a href="/nosotros/">Nosotros</a>
+      <a href="/nosotros/#formatos">Guía de formatos</a>
+      <a href="/contacto/">Contacto</a>
+      <a class="tira__wa" href={enlaceWhatsapp()} target="_blank" rel="noopener"><Icono n="whatsapp" />{TIENDA.telefono}</a>
+    </nav>
+  </div>
+</div>
+
+<header class="cab" id="cab">
+  <div class="caja cab__fila">
+    <button class="cab__ico cab__menu" type="button" data-menu-abrir aria-label="Abrir menú" aria-controls="menu" aria-expanded="false"><Icono n="menu" /></button>
+    <Logo />
+
+    <nav class="cab__nav" aria-label="Principal">
+      {UNIVERSOS.map((u) => (
+        <div class="cab__item" data-u={u.id}>
+          <a class="cab__enlace" href={urlCatalogo({ u: u.id })}>{u.corto || u.nombre}<Icono n="chev" /></a>
+          <div class="cab__panel">
+            <p class="cab__lema">{u.lema}</p>
+            <ul>
+              {u.grupos.map((g) => (
+                <li><a href={urlCatalogo({ u: u.id, g: g.id })}><span>{g.nombre}</span><small>{g.total}</small></a></li>
+              ))}
+            </ul>
+            <a class="cab__todo" href={urlCatalogo({ u: u.id })}>Ver los {u.total} títulos<Icono n="flecha" /></a>
+          </div>
+        </div>
+      ))}
+      <a class="cab__enlace" href={urlCatalogo({ nuevo: 1 })}>Novedades</a>
+      <a class="cab__enlace cab__enlace--oferta" href={urlCatalogo({ oferta: 1 })}>Ofertas</a>
+    </nav>
+
+    <div class="cab__acc">
+      <button class="cab__buscar" type="button" data-abrir-buscador aria-label="Buscar en el catálogo">
+        <Icono n="buscar" /><span>Buscar título o personaje</span><kbd>/</kbd>
+      </button>
+      <a class="cab__ico cab__fav" href={urlCatalogo({ fav: 1 })} aria-label="Mis favoritos">
+        <Icono n="corazon" /><b class="cab__cuenta" data-cuenta-fav hidden>0</b>
+      </a>
+      <button class="cab__ico cab__carro" type="button" data-abrir-carrito aria-label="Abrir el carrito">
+        <Icono n="bolsa" /><b class="cab__cuenta" data-cuenta-carro hidden>0</b>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <div class="menu__cab">
+    <Logo />
+    <button class="cab__ico" type="button" data-menu-cerrar aria-label="Cerrar menú"><Icono n="cerrar" /></button>
+  </div>
+  <nav class="menu__nav" aria-label="Menú">
+    {UNIVERSOS.map((u) => (
+      <section class="menu__uni" data-u={u.id}>
+        <a class="menu__titulo pop" href={urlCatalogo({ u: u.id })}>{u.nombre}<small>{u.total}</small></a>
+        <div class="menu__grupos">
+          {u.grupos.map((g) => <a class="ficha" href={urlCatalogo({ u: u.id, g: g.id })}>{g.nombre}</a>)}
+        </div>
+      </section>
+    ))}
+    <div class="menu__extra">
+      <a href={urlCatalogo({ nuevo: 1 })}>Novedades</a>
+      <a href={urlCatalogo({ oferta: 1 })}>Ofertas</a>
+      <a href={urlCatalogo({ fav: 1 })}>Mis favoritos</a>
+      <a href="/nosotros/#formatos">Guía de formatos</a>
+      <a href="/nosotros/">Nosotros</a>
+      <a href="/contacto/">Contacto</a>
+    </div>
+    <a class="btn btn--ancho" href={enlaceWhatsapp()} target="_blank" rel="noopener"><Icono n="whatsapp" />Escríbenos por WhatsApp</a>
+  </nav>
+</div>
+
+<style>
+  /* Tira superior */
+  .tira { background: var(--amarillo); color: #000; font-size: 0.8rem; font-weight: 700; font-stretch: 88%; }
+  .tira__fila { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 36px; }
+  .tira__msj { display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.06em; min-width: 0; }
+  .tira__msj span { transition: opacity 0.35s, transform 0.35s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tira__msj span.sale { opacity: 0; transform: translateY(-6px); }
+  .tira__nav { display: flex; align-items: center; gap: 22px; white-space: nowrap; }
+  .tira__nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tira__wa { display: inline-flex; align-items: center; gap: 6px; }
+  @media (max-width: 900px) {
+    .tira__nav { display: none; }
+    .tira__fila { justify-content: center; }
+  }
+
+  /* Encabezado */
+  .cab {
+    position: sticky; top: 0; z-index: 60; background: rgba(9, 9, 14, 0.86); backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom: 1px solid transparent; transition: border-color 0.2s, background 0.2s;
+  }
+  .cab:global(.cab--fija) { border-bottom-color: var(--linea); background: rgba(9, 9, 14, 0.95); }
+  .cab__fila { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); height: 74px; }
+  .cab__nav { display: flex; align-items: stretch; gap: 2px; height: 100%; margin-inline: auto; }
+  .cab__item { position: relative; display: flex; }
+  .cab__enlace {
+    position: relative; display: inline-flex; align-items: center; gap: 4px; padding-inline: 12px; height: 100%;
+    font-weight: 800; font-stretch: 84%; font-size: 0.93rem; text-transform: uppercase; letter-spacing: 0.07em; white-space: nowrap;
+  }
+  .cab__enlace :global(.ico) { width: 0.95em; height: 0.95em; opacity: 0.5; transition: transform 0.2s; }
+  .cab__enlace::after {
+    content: ''; position: absolute; left: 12px; right: 12px; bottom: 18px; height: 4px; background: var(--u-claro, var(--amarillo));
+    transform: scaleX(0) skewX(-20deg); transform-origin: left; transition: transform 0.25s var(--suave);
+  }
+  .cab__nav > .cab__enlace::after { background: var(--amarillo); }
+  .cab__enlace:hover::after, .cab__item:hover .cab__enlace::after, .cab__item:focus-within .cab__enlace::after { transform: scaleX(1) skewX(-20deg); }
+  .cab__item:hover .cab__enlace :global(.ico) { transform: rotate(180deg); }
+  .cab__enlace--oferta { color: var(--amarillo); }
+
+  .cab__panel {
+    position: absolute; top: calc(100% - 8px); left: -8px; min-width: 270px; padding: 18px; border-radius: 14px;
+    background: var(--tinta-2); border: 2px solid var(--u); box-shadow: 6px 6px 0 var(--u);
+    opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 0.18s, transform 0.18s var(--suave), visibility 0.18s;
+  }
+  .cab__item:hover .cab__panel, .cab__item:focus-within .cab__panel { opacity: 1; visibility: visible; transform: none; }
+  .cab__lema { margin-bottom: 10px; font: 400 1.15rem/1.1 var(--f-comic); letter-spacing: 0.04em; color: var(--u-claro); }
+  .cab__panel li a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 10px; margin-inline: -10px; border-radius: 8px; font-weight: 600; }
+  .cab__panel li a:hover { background: var(--tinta-3); color: var(--u-claro); }
+  .cab__panel small { font-size: 0.75rem; font-weight: 700; color: var(--niebla); }
+  .cab__todo {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--linea);
+    font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--u-claro);
+  }
+  .cab__todo:hover { color: #fff; }
+
+  .cab__acc { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .cab__nav + .cab__acc { margin-left: 0; }
+  .cab__buscar {
+    display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px 0 14px; border-radius: 12px;
+    border: 2px solid var(--linea); background: var(--tinta-2); color: var(--niebla); font-size: 0.88rem; white-space: nowrap;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .cab__buscar:hover { border-color: var(--amarillo); color: var(--papel); }
+  .cab__buscar kbd { padding: 2px 7px; border-radius: 6px; border: 1px solid var(--linea); font: 700 0.72rem/1.4 var(--f); color: var(--niebla); }
+  .cab__ico { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; flex: none; transition: background 0.15s, color 0.15s; }
+  .cab__ico:hover { background: var(--tinta-3); color: var(--amarillo); }
+  .cab__ico :global(.ico) { width: 24px; height: 24px; }
+  .cab__cuenta {
+    position: absolute; top: 2px; right: 0; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+    display: grid; place-items: center; background: var(--rojo); color: #fff; font-size: 0.7rem; font-weight: 800; line-height: 1;
+    border: 2px solid var(--tinta);
+  }
+  .cab__cuenta[hidden] { display: none; }
+  .cab__carro:global(.salta) { animation: salta 0.5s var(--suave); }
+  @keyframes salta { 30% { transform: translateY(-7px) rotate(-8deg) scale(1.15); } 60% { transform: translateY(1px) rotate(4deg); } }
+  .cab__menu { display: none; margin-left: -8px; }
+
+  @media (max-width: 1240px) {
+    .cab__buscar span, .cab__buscar kbd { display: none; }
+    .cab__buscar { width: 44px; padding: 0; justify-content: center; border-color: transparent; background: none; color: inherit; }
+    .cab__buscar :global(.ico) { width: 24px; height: 24px; }
+  }
+  @media (max-width: 1100px) {
+    .cab__nav { display: none; }
+    .cab__menu { display: grid; }
+    .cab__fila { height: 64px; gap: 6px; }
+    .cab__acc, .cab__nav + .cab__acc { gap: 2px; margin-left: auto; }
+  }
+  @media (max-width: 400px) { .cab__fav { display: none; } }
+
+  /* Menú del celular */
+  .menu { position: fixed; inset: 0; z-index: 90; background: var(--tinta); overflow-y: auto; padding: 0 var(--lado) 32px; animation: entra 0.25s var(--suave); }
+  .menu[hidden] { display: none; }
+  @keyframes entra { from { opacity: 0; transform: translateY(-12px); } }
+  .menu__cab { display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; background: var(--tinta); z-index: 1; }
+  .menu__nav { display: grid; gap: 22px; padding-top: 12px; }
+  .menu__uni { padding-bottom: 20px; border-bottom: 1px solid var(--linea); }
+  .menu__titulo { display: flex; align-items: baseline; gap: 10px; font-size: 2.5rem; color: var(--u-claro); }
+  .menu__titulo small { font-size: 0.9rem; font-style: normal; font-stretch: 100%; font-weight: 700; color: var(--niebla); }
+  .menu__grupos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .menu__extra { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; font-weight: 800; font-stretch: 86%; text-transform: uppercase; letter-spacing: 0.07em; }
+</style>

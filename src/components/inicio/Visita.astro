@@ -1,0 +1,97 @@
+---
+// Cierre del inicio: cómo hablar con la tienda y dónde queda.
+import Icono from '../Icono.astro';
+import { TIENDA, enlaceWhatsapp } from '../../config.js';
+---
+<section class="sec visita" id="visita">
+  <div class="caja visita__rejilla">
+    <div class="ver">
+      <p class="rotulo">Estamos en La Estrella, Antioquia</p>
+      <h2 class="pop visita__h">Hablemos de <mark>cómics</mark></h2>
+      <p class="visita__txt">
+        ¿Dudas con un tomo, un pedido grande o un regalo para alguien que lo ha leído todo?
+        Escríbenos: respondemos como fans, no como robots.
+      </p>
+
+      <ul class="visita__canales">
+        <li>
+          <a href={enlaceWhatsapp('Hola, Grafam. Vengo de la página web.')} target="_blank" rel="noopener">
+            <span class="visita__ico"><Icono n="whatsapp" /></span>
+            <span><small>WhatsApp</small><b>{TIENDA.telefono}</b></span>
+          </a>
+        </li>
+        <li>
+          <a href={`mailto:${TIENDA.correo}`}>
+            <span class="visita__ico"><Icono n="correo" /></span>
+            <span><small>Correo</small><b>{TIENDA.correo}</b></span>
+          </a>
+        </li>
+      </ul>
+
+      <ul class="visita__redes">
+        {TIENDA.redes.map((r) => (
+          <li><a class="ficha" href={r.url} target="_blank" rel="noopener"><Icono n={r.id} />{r.usuario}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <a class="plano ver" href={TIENDA.mapa} target="_blank" rel="noopener" aria-label={`Abrir la ubicación en el mapa: ${TIENDA.direccion}, ${TIENDA.sector}`}>
+      <span class="plano__calles" aria-hidden="true"></span>
+      <span class="plano__pin" aria-hidden="true"><Icono n="mapa" /></span>
+      <span class="plano__ficha">
+        <small>Bodega Grafam</small>
+        <b>{TIENDA.direccion}</b>
+        <span>{TIENDA.sector}</span>
+        <em>Cómo llegar<Icono n="flecha" /></em>
+      </span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .visita__rejilla { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 84px); align-items: center; }
+  .visita__h { font-size: clamp(2.8rem, 7vw, 5.8rem); }
+  .visita__txt { max-width: 46ch; margin-top: 20px; font-size: 1.1rem; color: var(--niebla); }
+  .visita__canales { display: grid; gap: 12px; margin-top: 30px; max-width: 460px; }
+  .visita__canales a { display: flex; align-items: center; gap: 16px; padding: 14px 18px 14px 14px; border-radius: 14px; background: var(--tinta-2); border: 2px solid var(--linea); transition: border-color 0.15s, transform 0.2s var(--suave), box-shadow 0.2s var(--suave); }
+  .visita__canales a:hover { border-color: var(--amarillo); transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--rojo); }
+  .visita__ico { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 12px; background: var(--amarillo); color: #000; }
+  .visita__ico :global(.ico) { width: 26px; height: 26px; }
+  .visita__canales small { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--niebla); }
+  .visita__canales b { font-weight: 800; font-stretch: 88%; font-size: 1.12rem; overflow-wrap: anywhere; }
+  .visita__redes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+  /* Plano dibujado con CSS (sin mapa incrustado): abre la ubicación en Google Maps */
+  .plano {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; min-height: clamp(340px, 34vw, 460px); padding: 20px;
+    border-radius: 22px; background: #12131c; border: 3px solid #000; box-shadow: 8px 8px 0 var(--amarillo);
+    transition: transform 0.3s var(--suave), box-shadow 0.3s var(--suave);
+  }
+  .plano:hover, .plano:focus-visible { transform: translate(-3px, -3px); box-shadow: 12px 12px 0 var(--amarillo); }
+  .plano__calles {
+    position: absolute; z-index: -1; inset: -20%; transform: rotate(-14deg);
+    background:
+      linear-gradient(90deg, transparent 47.5%, #2b2e44 47.5% 52.5%, transparent 52.5%) 0 0 / 170px 100%,
+      linear-gradient(0deg, transparent 46%, #2b2e44 46% 54%, transparent 54%) 0 0 / 100% 130px,
+      linear-gradient(90deg, transparent 49%, #20233a 49% 51%, transparent 51%) 40px 0 / 85px 100%,
+      linear-gradient(0deg, transparent 48.5%, #20233a 48.5% 51.5%, transparent 51.5%) 0 30px / 100% 65px,
+      #171926;
+  }
+  .plano__calles::after { content: ''; position: absolute; left: 0; right: 0; top: 41%; height: 26px; background: var(--amarillo); opacity: 0.9; transform: rotate(9deg); box-shadow: 0 0 0 5px #171926; }
+  .plano__pin {
+    position: absolute; left: 50%; top: 34%; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50% 50% 50% 0;
+    background: var(--rojo); color: #fff; border: 3px solid #000; transform: translate(-50%, -50%) rotate(-45deg); box-shadow: -5px 5px 0 rgba(0, 0, 0, 0.5);
+    animation: pin 2.4s var(--suave) infinite;
+  }
+  .plano__pin :global(.ico) { width: 30px; height: 30px; transform: rotate(45deg); }
+  @keyframes pin { 0%, 100% { transform: translate(-50%, -50%) rotate(-45deg); } 50% { transform: translate(-50%, -64%) rotate(-45deg); } }
+  .plano__ficha { display: grid; gap: 2px; width: 100%; padding: 18px 20px; border-radius: 14px; background: #fff; color: #000; border: 3px solid #000; }
+  .plano__ficha small { font: 400 1.1rem/1 var(--f-comic); letter-spacing: 0.06em; text-transform: uppercase; color: var(--rojo); }
+  .plano__ficha b { font-weight: 900; font-stretch: 76%; font-size: 1.4rem; line-height: 1.1; }
+  .plano__ficha span { font-size: 0.92rem; color: #3b3b46; }
+  .plano__ficha em { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-style: normal; font-weight: 900; font-stretch: 82%; text-transform: uppercase; letter-spacing: 0.07em; font-size: 0.85rem; }
+  .plano__ficha em :global(.ico) { transition: transform 0.25s var(--suave); }
+  .plano:hover .plano__ficha em :global(.ico) { transform: translateX(6px); }
+
+  @media (max-width: 900px) { .visita__rejilla { grid-template-columns: 1fr; } }
+</style>

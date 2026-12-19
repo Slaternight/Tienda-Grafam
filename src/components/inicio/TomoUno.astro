@@ -1,0 +1,76 @@
+---
+import Tarjeta from '../Tarjeta.astro';
+import Carril from '../Carril.astro';
+import Icono from '../Icono.astro';
+import { PRODUCTOS, varios } from '../../datos/catalogo.js';
+import { urlCatalogo } from '../../datos/universos.js';
+import { precio } from '../../lib/formato.js';
+
+const tomos = PRODUCTOS.filter((p) => p.u === 'manga' && p.tomo === 1);
+const desde = Math.min(...tomos.filter((p) => p.precio).map((p) => p.precio));
+const muestra = varios([
+  'one-piece-01',
+  'naruto-01',
+  'chainsaw-man-01',
+  'jujutsu-kaisen-01',
+  'demon-slayer-kimetsu-no-yaiba-01',
+  'dandadan-01',
+  'fullmetal-alchemist-01',
+  'haikyu-01',
+  'one-punch-man-01-comic',
+  'monster-01',
+  'dragon-ball-super-01',
+  'sailor-moon-01-reedicion',
+  'dr-stone-vol-01',
+  'dorohedoro-01',
+  'saint-seiya-ed-kanzenban-01',
+  'frieren-01',
+]);
+---
+<section class="sec sec--papel tomo1" id="tomo-1" data-u="manga">
+  <span class="trama tomo1__trama" aria-hidden="true"></span>
+  <span class="tomo1__jp" aria-hidden="true">第一巻</span>
+
+  <div class="caja">
+    <header class="tit ver">
+      <div>
+        <p class="rotulo">¿Viste el anime? Ahora léelo</p>
+        <h2 class="pop tit__h">Tomo 1: aquí <mark>empieza</mark> todo</h2>
+        <p class="tit__txt">
+          {tomos.length} series listas para arrancar desde la primera página, desde {precio(desde)}.
+          Y un dato para quien llega por primera vez: el manga se lee de derecha a izquierda.
+        </p>
+      </div>
+      <a class="tit__mas" href={urlCatalogo({ u: 'manga', t1: 1 })}>Ver los {tomos.length} primeros tomos<Icono n="flecha" /></a>
+    </header>
+
+    <div class="ver">
+      <Carril etiqueta="Primeros tomos de manga">
+        {muestra.map((p) => <Tarjeta p={p} etiqueta="Tomo 1" />)}
+      </Carril>
+    </div>
+
+    <p class="tomo1__guia ver">
+      <span class="tomo1__flecha" aria-hidden="true">←</span>
+      <span>¿Primer manga? En la <a href="/nosotros/#formatos">guía de formatos</a> te explicamos cómo se lee y en qué se diferencia de un cómic.</span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .tomo1 { overflow: hidden; border-block: 3px solid #000; }
+  .tomo1__trama {
+    color: #000; opacity: 0.1;
+    -webkit-mask-image: linear-gradient(115deg, #000, transparent 55%);
+    mask-image: linear-gradient(115deg, #000, transparent 55%);
+  }
+  .tomo1__jp {
+    position: absolute; right: clamp(-10px, 2vw, 40px); top: clamp(20px, 4vw, 54px); writing-mode: vertical-rl;
+    font: 400 clamp(4.4rem, 12vw, 10.5rem)/1 var(--f-jp); letter-spacing: 0.04em; color: var(--rojo); opacity: 0.13; pointer-events: none;
+  }
+  .tomo1 .caja { position: relative; }
+  .tomo1__guia { display: flex; align-items: center; gap: 14px; margin-top: 20px; max-width: 62ch; font-weight: 600; color: var(--grafito); }
+  .tomo1__guia a { color: var(--tinta); font-weight: 800; border-bottom: 3px solid var(--rojo); }
+  .tomo1__guia a:hover { color: var(--rojo); }
+  .tomo1__flecha { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 50%; background: var(--tinta); color: var(--amarillo); font-weight: 900; font-size: 1.4rem; line-height: 1; }
+</style>

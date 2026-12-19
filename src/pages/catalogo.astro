@@ -1,0 +1,27 @@
+---
+// El catálogo es una isla de Vue que solo corre en el navegador: los filtros viven en la URL.
+import Base from '../layouts/Base.astro';
+import Catalogo from '../components/vue/Catalogo.vue';
+import { PRODUCTOS } from '../datos/catalogo.js';
+---
+<Base
+  titulo="Catálogo · Grafam ComicShop"
+  descripcion={`${PRODUCTOS.length} cómics y mangas originales: Marvel, DC, manga, Aliens y Predator. Filtra por universo, personaje, precio o novedades.`}
+>
+  <Catalogo client:only="vue">
+    <div slot="fallback" class="espera" aria-busy="true">
+      <div class="caja">
+        <p class="rotulo">Cómics y mangas originales</p>
+        <p class="pop espera__h">Todo el catálogo</p>
+        <p class="espera__txt">Abriendo las cajas…</p>
+      </div>
+    </div>
+  </Catalogo>
+</Base>
+
+<style>
+  .espera { min-height: 100vh; padding: clamp(28px, 4vw, 52px) 0; background: linear-gradient(var(--tinta-2) 0 320px, transparent 320px); }
+  .espera .caja { padding-top: 38px; }
+  .espera__h { font-size: clamp(3rem, 10vw, 8rem); }
+  .espera__txt { margin-top: 14px; color: var(--niebla); font-weight: 600; }
+</style>

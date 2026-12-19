@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+---
+<Base titulo="Página no encontrada · Grafam ComicShop">
+  <section class="perdido">
+    <span class="rayos" aria-hidden="true"></span>
+    <div class="caja perdido__caja">
+      <p class="perdido__num pop" aria-hidden="true">404</p>
+      <div class="globo">
+        <h1 class="pop">¡Este número se agotó!</h1>
+        <p>La página que buscas no existe o cambió de estante. Pero el resto del multiverso sigue aquí.</p>
+      </div>
+      <div class="perdido__botones">
+        <a class="btn btn--rojo" href="/catalogo/">Ir al catálogo<Icono n="flecha" /></a>
+        <a class="btn btn--linea" href="/">Volver al inicio</a>
+        <button class="btn btn--linea" type="button" data-abrir-buscador><Icono n="buscar" />Buscar un título</button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .perdido { position: relative; overflow: hidden; display: grid; align-items: center; min-height: 72vh; padding: clamp(48px, 8vw, 110px) 0; }
+  .perdido .rayos { color: rgba(238, 43, 55, 0.14); --cx: 70%; --cy: 30%; }
+  .perdido__caja { position: relative; display: grid; justify-items: start; gap: 46px; }
+  .perdido__num { font-size: clamp(8rem, 30vw, 22rem); line-height: 0.74; color: var(--amarillo); text-shadow: 0.04em 0.04em 0 var(--rojo); margin-bottom: -20px; }
+  .perdido .globo { max-width: 560px; transform: rotate(-1.5deg); }
+  .perdido .globo h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin-bottom: 12px; }
+  .perdido__botones { display: flex; flex-wrap: wrap; gap: 14px; }
+</style>

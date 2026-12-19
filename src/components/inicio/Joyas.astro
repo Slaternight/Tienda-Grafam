@@ -1,0 +1,76 @@
+---
+// «Piezas de colección»: los tomos grandes, en 3D y bajo un foco.
+import Libro from '../Libro.astro';
+import Icono from '../Icono.astro';
+import { PRODUCTOS, varios } from '../../datos/catalogo.js';
+import { nombreGrupo, nombreUniverso, urlCatalogo } from '../../datos/universos.js';
+import { precio } from '../../lib/formato.js';
+
+const joyas = varios([
+  'spiderman-2099-la-coleccion-completa-vol-1',
+  'superman-por-el-manana-deluxe',
+  'predator-la-etapa-original-vol-1',
+  'asilo-arkham-ano-uno',
+]);
+const total = PRODUCTOS.filter((p) => p.coleccion).length;
+---
+<section class="sec sec--tinta-2 joyas" id="coleccion">
+  <div class="caja">
+    <header class="tit ver">
+      <div>
+        <p class="rotulo">Para la repisa de arriba</p>
+        <h2 class="pop tit__h">Piezas de <mark>colección</mark></h2>
+        <p class="tit__txt">Integrales, ediciones Deluxe y tomos gigantes: los que se dejan a la vista para que pregunten por ellos.</p>
+      </div>
+      <a class="tit__mas" href={urlCatalogo({ o: 'caro' })}>Ver las {total} ediciones grandes<Icono n="flecha" /></a>
+    </header>
+
+    <div class="joyas__rejilla">
+      {joyas.map((p) => (
+        <article class="joya ver" data-u={p.u}>
+          <span class="joya__foco" aria-hidden="true"></span>
+          <div class="joya__libro"><Libro p={p} grosor={38} /></div>
+          <span class="etq">{p.linea || `${nombreUniverso(p.u)} · ${nombreGrupo(p.g)}`}</span>
+          <h3 class="joya__tit"><a href={`/producto/${p.slug}/`}>{p.titulo}</a></h3>
+          <p class="joya__txt">{p.gancho}</p>
+          <div class="joya__pie">
+            <span class="precio">{precio(p.precio)}</span>
+            <button class="btn btn--ch joya__btn" type="button" data-agregar={p.slug}>Lo quiero<Icono n="mas" /></button>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .joyas__rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--hueco); }
+  .joya {
+    position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 30px 22px 22px; border-radius: 20px; overflow: hidden;
+    background: var(--tinta-3); border: 1px solid var(--linea); transition: border-color 0.3s, transform 0.35s var(--suave);
+  }
+  .joya:hover, .joya:focus-within { border-color: var(--u); transform: translateY(-6px); }
+  .joya__foco {
+    position: absolute; z-index: -1; inset: 0;
+    background:
+      radial-gradient(60% 46% at 50% 0%, color-mix(in srgb, var(--u) 46%, transparent), transparent 100%),
+      radial-gradient(40% 12% at 50% 56%, rgba(0, 0, 0, 0.55), transparent 100%);
+    opacity: 0.75; transition: opacity 0.3s;
+  }
+  .joya:hover .joya__foco { opacity: 1; }
+  .joya__libro { width: 58%; margin: 4px auto 40px; }
+  .joya:hover .joya__libro :global(.libro__cuerpo), .joya:focus-within .joya__libro :global(.libro__cuerpo) { transform: rotateX(4deg) rotateY(-12deg) scale(1.04); }
+  .joya__tit { margin-top: 8px; font-weight: 900; font-stretch: 72%; font-style: italic; text-transform: uppercase; font-size: 1.5rem; line-height: 1; }
+  .joya__tit a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .joya__tit a:hover { color: var(--u-claro); }
+  .joya__txt { margin-top: 10px; font-size: 0.9rem; color: var(--niebla); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .joya__pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 18px; }
+  .joya__pie :global(.precio) { flex: none; white-space: nowrap; }
+  .joya__btn { position: relative; z-index: 2; }
+  @media (max-width: 1100px) { .joyas__rejilla { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) {
+    .joyas__rejilla { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--lado) * -1); padding: 8px var(--lado) 16px; }
+    .joyas__rejilla::-webkit-scrollbar { display: none; }
+    .joya { scroll-snap-align: center; }
+  }
+</style>

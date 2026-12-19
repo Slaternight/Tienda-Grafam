@@ -1,0 +1,105 @@
+---
+// Por qué comprar en Grafam: los datos reales de la página «Nosotros», contados en corto.
+import Icono from '../Icono.astro';
+import { EDITORIALES } from '../../datos/editoriales.js';
+
+const razones = [
+  { ico: 'escudo', tit: '100 % original', txt: 'Solo ediciones oficiales. Nada de copias, nada de sorpresas.' },
+  { ico: 'caja', tit: 'Importación directa', txt: 'Traemos los títulos desde las editoriales en España y Argentina.' },
+  { ico: 'camion', tit: 'A todo el país', txt: 'Despachamos desde Medellín a cualquier ciudad de Colombia.' },
+  { ico: 'estrella', tit: 'Familia Grafam', txt: 'Te atiende gente que lee lo mismo que tú y sabe qué recomendarte.' },
+];
+---
+<section class="sec sec--papel porque" id="nosotros">
+  <span class="trama porque__trama" aria-hidden="true"></span>
+  <div class="caja porque__caja">
+    <div class="porque__cifra ver">
+      <p class="rotulo">Desde antes del boom</p>
+      <p class="porque__num pop" aria-hidden="true">+20</p>
+      <h2 class="pop porque__h">Más de 20 años <mark>entre viñetas</mark></h2>
+      <p class="porque__txt">
+        Somos una empresa colombiana con sede en Medellín. Importamos, vendemos y distribuimos cómics,
+        mangas, novelas gráficas y libros de ilustración en todo el país.
+      </p>
+      <a class="btn btn--tinta" href="/nosotros/">Conoce la historia<Icono n="flecha" /></a>
+    </div>
+
+    <ul class="porque__lista">
+      {razones.map((r) => (
+        <li class="razon ver">
+          <span class="razon__ico"><Icono n={r.ico} /></span>
+          <h3>{r.tit}</h3>
+          <p>{r.txt}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="caja ver">
+    <p class="porque__rot">Editoriales que traemos a Colombia</p>
+    <ul class="sellos">
+      {EDITORIALES.map((e) => (
+        <li class:list={['sello-ed', { 'sello-ed--excl': e.exclusivo }]}>
+          <b>{e.nombre}</b>
+          <span>{e.pais} · {e.lineas}</span>
+          {e.exclusivo && <em>Exclusivo para Colombia</em>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .porque { overflow: hidden; }
+  .porque__trama { color: var(--rojo); opacity: 0.16; -webkit-mask-image: radial-gradient(ellipse 46% 70% at 0% 0%, #000, transparent 70%); mask-image: radial-gradient(ellipse 46% 70% at 0% 0%, #000, transparent 70%); }
+  .porque__caja { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 6vw, 90px); align-items: center; }
+  .porque__cifra { position: relative; }
+  .porque__num {
+    position: absolute; z-index: 0; right: 0; top: -0.2em; font-size: clamp(8rem, 20vw, 17rem); line-height: 0.8; color: transparent;
+    -webkit-text-stroke: 3px rgba(9, 9, 14, 0.12); pointer-events: none; user-select: none;
+  }
+  .porque__cifra > :not(.porque__num) { position: relative; z-index: 1; }
+  .porque__h { font-size: clamp(2.6rem, 6.4vw, 5.4rem); }
+  .porque__txt { max-width: 46ch; margin: 22px 0 28px; font-size: 1.1rem; color: var(--grafito); }
+
+  .porque__lista { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .razon { padding: 22px; border-radius: 16px; background: #fff; border: 3px solid #000; box-shadow: 5px 5px 0 #000; transition: transform 0.25s var(--suave), box-shadow 0.25s var(--suave); }
+  .razon:nth-child(odd) { transform: rotate(-0.8deg); }
+  .razon:nth-child(even) { transform: rotate(0.7deg) translateY(10px); }
+  .razon:hover { transform: rotate(0deg) translate(-3px, -3px); box-shadow: 9px 9px 0 var(--rojo); }
+  .razon__ico { display: grid; place-items: center; width: 50px; height: 50px; margin-bottom: 14px; border-radius: 12px; background: var(--amarillo); border: 2px solid #000; }
+  .razon__ico :global(.ico) { width: 26px; height: 26px; }
+  .razon h3 { font-weight: 900; font-stretch: 72%; font-style: italic; text-transform: uppercase; font-size: 1.5rem; line-height: 1; }
+  .razon p { margin-top: 8px; font-size: 0.95rem; color: var(--grafito); }
+
+  .porque__rot { margin: clamp(48px, 7vw, 84px) 0 16px; font: 400 1.25rem/1 var(--f-comic); letter-spacing: 0.06em; text-transform: uppercase; color: var(--rojo); }
+  .sellos { display: grid; grid-template-columns: repeat(5, 1fr); border: 3px solid #000; border-radius: 16px; overflow: hidden; background: #fff; }
+  .sello-ed { position: relative; display: grid; align-content: center; gap: 4px; min-height: 112px; padding: 18px 18px 16px; border-left: 3px solid #000; }
+  .sello-ed:first-child { border-left: 0; }
+  .sello-ed b { font-weight: 900; font-stretch: 70%; font-style: italic; text-transform: uppercase; font-size: 1.55rem; line-height: 0.95; }
+  .sello-ed span { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grafito); }
+  .sello-ed em { justify-self: start; margin-top: 6px; padding: 0.25em 0.6em; border-radius: 5px; background: var(--rojo); color: #fff; font-style: normal; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+  .sello-ed--excl { background: var(--amarillo); }
+
+  @media (max-width: 1000px) {
+    .porque__caja { grid-template-columns: 1fr; }
+    .sellos { grid-template-columns: 1fr 1fr; }
+    .sello-ed { border-left: 0; border-top: 3px solid #000; }
+    .sello-ed:nth-child(-n + 2) { border-top: 0; }
+    .sello-ed:nth-child(even) { border-left: 3px solid #000; }
+    .sello-ed:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    .porque__lista { gap: 12px; }
+    .razon { padding: 14px 13px 15px; border-radius: 14px; box-shadow: 4px 4px 0 #000; }
+    .razon:nth-child(even) { transform: rotate(0.7deg) translateY(6px); }
+    .razon__ico { width: 40px; height: 40px; margin-bottom: 10px; border-radius: 10px; }
+    .razon__ico :global(.ico) { width: 22px; height: 22px; }
+    .razon h3 { font-size: 1.14rem; }
+    .razon p { font-size: 0.84rem; line-height: 1.4; }
+    .sello-ed { min-height: 0; padding: 13px 12px 12px; }
+    .sello-ed b { font-size: 1.2rem; }
+    .sello-ed span { font-size: 0.66rem; letter-spacing: 0.06em; }
+    .sello-ed em { font-size: 0.56rem; }
+  }
+</style>

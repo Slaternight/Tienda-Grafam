@@ -1,0 +1,99 @@
+---
+import Portada from '../Portada.astro';
+import Icono from '../Icono.astro';
+import { varios } from '../../datos/catalogo.js';
+import { UNIVERSOS, urlCatalogo } from '../../datos/universos.js';
+
+const PORTADAS = {
+  marvel: ['marvel-gold-el-asombroso-spiderman-vol-2-si-este-es-mi-destino', 'thanos-vence', 'el-castigador-circulo-de-sangre-100-marvel-hc'],
+  dc: ['batman-failsafe', 'must-have-superman-all-star', 'flashpoint'],
+  manga: ['naruto-01', 'demon-slayer-kimetsu-no-yaiba-01', 'dandadan-01'],
+  terror: ['aliens-la-etapa-original-vol-1', 'predator-el-dia-de-la-cazadora', 'alien-what-if'],
+};
+---
+<section class="sec universos" id="universos">
+  <div class="caja">
+    <header class="tit ver">
+      <div>
+        <p class="rotulo">Cuatro puertas de entrada</p>
+        <h2 class="pop tit__h">Elige tu <mark>universo</mark></h2>
+      </div>
+    </header>
+
+    <div class="unis ver">
+      {UNIVERSOS.map((u) => (
+        <a class={`uni uni--${u.id}`} data-u={u.id} href={urlCatalogo({ u: u.id })}>
+          <span class="trama trama--g" aria-hidden="true"></span>
+          <span class="uni__jp" aria-hidden="true">{u.jp}</span>
+          <span class="uni__txt">
+            <span class="uni__n">{u.total} títulos</span>
+            <strong class="pop uni__nombre">{u.nombre}</strong>
+            <span class="uni__lema">{u.lema}</span>
+            <span class="uni__grupos">{u.grupos.slice(0, 4).map((g) => <i>{g.nombre}</i>)}</span>
+            <span class="uni__ir">Entrar<Icono n="flecha" /></span>
+          </span>
+          <span class="uni__portadas" aria-hidden="true">
+            {varios(PORTADAS[u.id]).map((p) => <Portada p={p} alt="" />)}
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .universos { padding-block: clamp(40px, 5vw, 72px) clamp(52px, 6vw, 88px); }
+  .unis { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+  .uni {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; min-height: clamp(290px, 27vw, 370px); padding: clamp(20px, 2.4vw, 34px);
+    border-radius: 20px; background: var(--u); color: var(--u-sobre); border: 3px solid #000;
+    transition: transform 0.35s var(--suave), box-shadow 0.35s var(--suave);
+  }
+  .uni:hover, .uni:focus-visible { transform: translateY(-8px) rotate(-0.5deg); box-shadow: 10px 12px 0 rgba(255, 255, 255, 0.92); }
+  .uni--marvel { grid-column: span 7; }
+  .uni--dc { grid-column: span 5; }
+  .uni--manga { grid-column: span 5; }
+  .uni--terror { grid-column: span 7; background: #0c130a; color: var(--verde); border-color: var(--verde); }
+  .uni--terror:hover { box-shadow: 10px 12px 0 var(--verde); }
+
+  .uni .trama { z-index: -1; color: #000; opacity: 0.2; -webkit-mask-image: linear-gradient(120deg, transparent 20%, #000 95%); mask-image: linear-gradient(120deg, transparent 20%, #000 95%); }
+  .uni--terror .trama { color: var(--verde); opacity: 0.16; }
+  .uni__jp { position: absolute; z-index: -1; top: 14px; right: 18px; writing-mode: vertical-rl; font: 400 clamp(1.5rem, 2.6vw, 2.4rem)/1 var(--f-jp); letter-spacing: 0.1em; opacity: 0.32; }
+
+  .uni__txt { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; flex: none; width: 62%; }
+  .uni__n { padding: 0.3em 0.7em; border-radius: 6px; background: #000; color: #fff; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; }
+  .uni--terror .uni__n { background: var(--verde); color: #000; }
+  .uni__nombre { margin-top: 14px; font-size: clamp(3.2rem, 7.4vw, 6.6rem); text-shadow: 0.04em 0.04em 0 rgba(0, 0, 0, 0.9); }
+  .uni--manga .uni__nombre { text-shadow: 0.04em 0.04em 0 var(--rojo); }
+  .uni--terror .uni__nombre { font-size: clamp(2.3rem, 4.9vw, 4.5rem); text-shadow: none; max-width: 9ch; }
+  .uni__lema { margin-top: 10px; font: 400 clamp(1.05rem, 1.5vw, 1.35rem)/1.1 var(--f-comic); letter-spacing: 0.04em; }
+  /* Las fichas ocupan solo la franja que dejan libre las portadas */
+  .uni__grupos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; max-width: 60%; }
+  .uni--dc .uni__grupos, .uni--manga .uni__grupos { max-width: 70%; }
+  .uni__grupos i { padding: 0.3em 0.7em; border-radius: 999px; border: 2px solid currentColor; font-style: normal; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
+  .uni__ir { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 18px; font-weight: 900; font-stretch: 80%; text-transform: uppercase; letter-spacing: 0.08em; }
+  .uni__ir :global(.ico) { transition: transform 0.25s var(--suave); }
+  .uni:hover .uni__ir :global(.ico) { transform: translateX(8px); }
+
+  .uni__portadas { position: absolute; z-index: 1; right: 3%; bottom: -15%; display: flex; align-items: flex-end; justify-content: flex-end; width: 50%; }
+  .uni__portadas :global(.portada) { width: 44%; flex: none; margin-left: -13%; transition: transform 0.45s var(--suave); box-shadow: 0 0 0 2px #000, 0 20px 30px -10px rgba(0, 0, 0, 0.8); }
+  .uni__portadas :global(.portada:nth-child(1)) { transform: rotate(-11deg) translateY(8%); }
+  .uni__portadas :global(.portada:nth-child(2)) { transform: rotate(1deg) translateY(-6%); z-index: 1; }
+  .uni__portadas :global(.portada:nth-child(3)) { transform: rotate(12deg) translateY(10%); }
+  .uni:hover .uni__portadas :global(.portada:nth-child(1)) { transform: rotate(-17deg) translate(-12%, -4%); }
+  .uni:hover .uni__portadas :global(.portada:nth-child(2)) { transform: rotate(0deg) translateY(-18%) scale(1.06); }
+  .uni:hover .uni__portadas :global(.portada:nth-child(3)) { transform: rotate(18deg) translate(10%, -2%); }
+  .uni--dc .uni__portadas, .uni--manga .uni__portadas { width: 50%; right: -2%; }
+
+  @media (max-width: 900px) {
+    .uni--marvel, .uni--dc, .uni--manga, .uni--terror { grid-column: 1 / -1; }
+    .uni { min-height: 270px; }
+    .uni__portadas, .uni--dc .uni__portadas, .uni--manga .uni__portadas { width: 54%; right: -2%; }
+    .uni__txt { width: 64%; }
+    .uni__grupos, .uni--dc .uni__grupos, .uni--manga .uni__grupos { max-width: 74%; }
+  }
+  @media (max-width: 520px) {
+    .uni__grupos { display: none; }
+    .uni__portadas, .uni--dc .uni__portadas, .uni--manga .uni__portadas { width: 62%; right: -8%; }
+  }
+</style>

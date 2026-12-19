@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+import Contacto from '../components/vue/Contacto.vue';
+import { TIENDA, enlaceWhatsapp } from '../config.js';
+
+const canales = [
+  { ico: 'whatsapp', tit: 'WhatsApp', dato: TIENDA.telefono, txt: 'Lo más rápido para dudas y pedidos.', url: enlaceWhatsapp('Hola, Grafam. Vengo de la página web.'), fuera: true },
+  { ico: 'correo', tit: 'Correo', dato: TIENDA.correo, txt: 'Para cotizaciones y pedidos al por mayor.', url: `mailto:${TIENDA.correo}`, fuera: false },
+  { ico: 'mapa', tit: 'Bodega', dato: TIENDA.direccion, txt: TIENDA.sector, url: TIENDA.mapa, fuera: true },
+];
+
+const preguntas = [
+  { p: '¿Los cómics y mangas son originales?', r: 'Sí, todos. Somos importadores y distribuidores: cada título llega directamente de su editorial.' },
+  { p: '¿Hacen envíos a otras ciudades?', r: 'Despachamos desde Medellín a toda Colombia. El valor del envío se calcula al finalizar la compra, según la ciudad de destino.' },
+  { p: 'Busco un título que no aparece en la página', r: 'Escríbenos por WhatsApp con el nombre y el tomo. Si está en el catálogo de las editoriales que importamos, te contamos precio y tiempo de llegada.' },
+  { p: '¿Cómo se lee un manga?', r: 'De derecha a izquierda: la portada va donde en un cómic iría la contraportada, y las viñetas y los globos se leen en ese mismo sentido.' },
+];
+---
+<Base
+  titulo="Contacto · Grafam ComicShop"
+  descripcion="Escríbenos por WhatsApp, por correo o con el formulario. Bodega en La Estrella, Antioquia; envíos a toda Colombia."
+>
+  <section class="cont">
+    <span class="rayos cont__rayos" aria-hidden="true"></span>
+    <div class="caja cont__caja">
+      <nav class="migas" aria-label="Ruta"><a href="/">Inicio</a><span>/</span><b>Contacto</b></nav>
+      <p class="rotulo">Estamos para ayudarte</p>
+      <h1 class="pop cont__h">Escríbenos, que <mark>sí respondemos</mark></h1>
+      <p class="cont__bajada">Una duda con un tomo, un pedido grande o una recomendación: elige el canal que prefieras.</p>
+
+      <ul class="canales">
+        {canales.map((c) => (
+          <li>
+            <a class="canal" href={c.url} target={c.fuera ? '_blank' : undefined} rel={c.fuera ? 'noopener' : undefined}>
+              <span class="canal__ico"><Icono n={c.ico} /></span>
+              <small>{c.tit}</small>
+              <b>{c.dato}</b>
+              <span>{c.txt}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec sec--papel" id="formulario">
+    <div class="caja form__rejilla">
+      <div>
+        <p class="rotulo">Formulario</p>
+        <h2 class="pop tit__h">Cuéntanos <mark>qué buscas</mark></h2>
+        <p class="form__txt">Déjanos tus datos y el mensaje. Si es un título puntual, dinos el tomo y la edición para buscarlo más rápido.</p>
+        <ul class="form__redes">
+          {TIENDA.redes.map((r) => (
+            <li><a class="ficha" href={r.url} target="_blank" rel="noopener"><Icono n={r.id} />{r.usuario}</a></li>
+          ))}
+        </ul>
+      </div>
+      <!-- Formulario · Vue -->
+      <Contacto client:visible />
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="caja faq__rejilla">
+      <div>
+        <p class="rotulo">Antes de escribir</p>
+        <h2 class="pop tit__h">Preguntas <mark>frecuentes</mark></h2>
+      </div>
+      <div class="faq">
+        {preguntas.map((q) => (
+          <details>
+            <summary><span>{q.p}</span><Icono n="mas" /></summary>
+            <p>{q.r}</p>
+          </details>
+        ))}
+        <details id="devoluciones">
+          <summary><span>Cambios y devoluciones</span><Icono n="mas" /></summary>
+          <p>
+            Si tu pedido llegó con un problema, escríbenos por WhatsApp o al correo con el número de pedido y una foto del producto.
+          </p>
+          <p class="faq__nota">Nota de la maqueta: aquí va el texto completo de la política de devoluciones vigente de la tienda.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .migas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 26px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--niebla); }
+  .migas a:hover { color: var(--amarillo); }
+  .migas span { opacity: 0.4; }
+  .migas b { color: var(--papel); }
+
+  .cont { position: relative; overflow: hidden; padding: clamp(22px, 3vw, 40px) 0 clamp(56px, 7vw, 96px); }
+  .cont__rayos { color: rgba(255, 255, 255, 0.035); --cx: 86%; --cy: 20%; }
+  .cont__caja { position: relative; }
+  .cont__h { font-size: clamp(2.9rem, 7.4vw, 6.6rem); max-width: 13ch; }
+  .cont__bajada { max-width: 50ch; margin-top: 22px; font-size: clamp(1.05rem, 1.4vw, 1.22rem); color: #d8d5e0; }
+
+  .canales { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: clamp(32px, 4vw, 52px); }
+  .canal { display: grid; gap: 4px; height: 100%; padding: 22px; border-radius: 18px; background: var(--tinta-2); border: 2px solid var(--linea); transition: transform 0.2s var(--suave), border-color 0.2s, box-shadow 0.2s var(--suave); }
+  .canal:hover, .canal:focus-visible { transform: translate(-3px, -3px); border-color: var(--amarillo); box-shadow: 7px 7px 0 var(--rojo); }
+  .canal__ico { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 12px; border-radius: 14px; background: var(--amarillo); color: #000; }
+  .canal__ico :global(.ico) { width: 28px; height: 28px; }
+  .canal small { font: 400 1.15rem/1 var(--f-comic); letter-spacing: 0.06em; text-transform: uppercase; color: var(--amarillo); }
+  .canal b { font-weight: 800; font-stretch: 86%; font-size: 1.2rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .canal > span:last-child { font-size: 0.9rem; color: var(--niebla); }
+
+  .form__rejilla { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .form__txt { max-width: 40ch; margin-top: 16px; color: var(--grafito); font-size: 1.05rem; }
+  .form__redes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+
+  .faq__rejilla { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .faq { display: grid; gap: 12px; }
+  .faq details { border-radius: 14px; background: var(--tinta-2); border: 2px solid var(--linea); transition: border-color 0.2s; scroll-margin-top: 110px; }
+  .faq details[open], .faq details:target { border-color: var(--amarillo); }
+  .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; cursor: pointer; list-style: none; font-weight: 800; font-stretch: 90%; font-size: 1.08rem; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary :global(.ico) { flex: none; color: var(--amarillo); transition: transform 0.25s var(--suave); }
+  .faq details[open] summary :global(.ico) { transform: rotate(45deg); }
+  .faq details p { padding: 0 20px 18px; color: var(--niebla); max-width: 62ch; }
+  .faq__nota { font-size: 0.86rem; font-style: italic; opacity: 0.8; }
+
+  @media (max-width: 900px) {
+    .canales, .form__rejilla, .faq__rejilla { grid-template-columns: 1fr; }
+  }
+</style>

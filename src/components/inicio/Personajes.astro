@@ -1,0 +1,93 @@
+---
+// «Sigue a tu personaje»: calcomanías que abren el catálogo ya filtrado.
+import Portada from '../Portada.astro';
+import { PRODUCTOS, normalizar, porSlug } from '../../datos/catalogo.js';
+import { urlCatalogo } from '../../datos/universos.js';
+
+const LISTA = [
+  { n: 'Batman', u: 'dc', g: 'batman', img: 'must-have-batman-hush' },
+  { n: 'Spider-Man', u: 'marvel', g: 'spider-man', img: 'spidey-1-primer-dia' },
+  { n: 'Dragon Ball', u: 'manga', q: 'dragon ball', img: 'dragon-ball-super-01' },
+  { n: 'El Castigador', u: 'marvel', g: 'castigador', img: 'el-castigador-circulo-de-sangre-100-marvel-hc' },
+  { n: 'Superman', u: 'dc', g: 'superman', img: 'must-have-superman-all-star' },
+  { n: 'Predator', u: 'terror', g: 'predator', img: 'predator-la-ultima-caceria' },
+  { n: 'Deadpool', u: 'marvel', q: 'deadpool', img: 'masacre-blanco-negro-y-sangre' },
+  { n: 'Naruto', u: 'manga', q: 'naruto', img: 'naruto-01' },
+  { n: 'X-Men y Wolverine', u: 'marvel', g: 'x-men', img: 'marvel-must-have-lobezno' },
+  { n: 'Flash', u: 'dc', g: 'flash', img: 'flash-ano-uno' },
+  { n: 'Aliens', u: 'terror', g: 'aliens', img: 'aliens-linajes' },
+  { n: 'Daredevil', u: 'marvel', q: 'daredevil', img: 'daredevil-amarillo' },
+  { n: 'Evangelion', u: 'manga', q: 'evangelion', img: 'evangelion-ed-deluxe-05' },
+  { n: 'Aquaman', u: 'dc', g: 'aquaman', img: 'aquaman-especial-80-aniversario' },
+  { n: 'Iron Man', u: 'marvel', q: 'iron man', img: 'el-invencible-iron-man-no-1-las-cinco-pesadillas' },
+  { n: 'Caballero Luna', u: 'marvel', q: 'caballero luna', img: 'caballero-luna-de-warren-ellis' },
+];
+
+const pegas = LISTA.map((x) => {
+  const palabras = x.q ? normalizar(x.q).split(/\s+/) : [];
+  const total = x.g
+    ? PRODUCTOS.filter((p) => p.u === x.u && p.g === x.g).length
+    : PRODUCTOS.filter((p) => palabras.every((w) => p.busca.includes(w))).length;
+  return { ...x, total, p: porSlug(x.img), url: x.g ? urlCatalogo({ u: x.u, g: x.g }) : urlCatalogo({ q: x.q }) };
+}).filter((x) => x.p && x.total > 0);
+---
+<section class="sec personajes" id="personajes">
+  <span class="rayos personajes__rayos" aria-hidden="true"></span>
+  <div class="caja">
+    <header class="tit ver">
+      <div>
+        <p class="rotulo">Atajo directo</p>
+        <h2 class="pop tit__h">Sigue a tu <mark>personaje</mark></h2>
+        <p class="tit__txt">Entra por el que ya te gusta y mira de una vez todo lo que hay de él.</p>
+      </div>
+    </header>
+
+    <ul class="pegas ver">
+      {pegas.map((x) => (
+        <li>
+          <a class="pega" data-u={x.u} href={x.url}>
+            <span class="pega__img"><Portada p={x.p} alt="" /></span>
+            <span class="pega__txt">
+              <b>{x.n}</b>
+              <small>{x.total} {x.total === 1 ? 'título' : 'títulos'}</small>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .personajes { overflow: hidden; }
+  .personajes__rayos { color: rgba(255, 255, 255, 0.035); --cx: 12%; --cy: 100%; }
+  .personajes .caja { position: relative; }
+  .pegas { display: flex; flex-wrap: wrap; gap: clamp(14px, 1.8vw, 24px) clamp(12px, 1.6vw, 22px); }
+  .pegas li:nth-child(4n + 1) { --giro: -2.4deg; }
+  .pegas li:nth-child(4n + 2) { --giro: 1.6deg; }
+  .pegas li:nth-child(4n + 3) { --giro: -0.8deg; }
+  .pegas li:nth-child(4n) { --giro: 2.6deg; }
+  .pega {
+    display: flex; align-items: center; gap: 14px; padding: 9px 24px 9px 10px; border-radius: 18px;
+    background: var(--u); color: var(--u-sobre); border: 4px solid #fff; box-shadow: 0 14px 22px -10px #000;
+    transform: rotate(var(--giro, 0deg)); transition: transform 0.3s var(--suave), box-shadow 0.3s var(--suave);
+  }
+  .pega[data-u='manga'] { border-color: #000; box-shadow: 5px 5px 0 var(--rojo); }
+  .pega[data-u='terror'] { background: #0c130a; color: var(--verde); border-color: var(--verde); }
+  .pega:hover, .pega:focus-visible { transform: rotate(0deg) translateY(-6px) scale(1.05); box-shadow: 0 24px 30px -12px #000; z-index: 1; }
+  .pega[data-u='manga']:hover { box-shadow: 8px 8px 0 var(--rojo); }
+  .pega__img { width: 46px; flex: none; transform: rotate(-5deg); transition: transform 0.3s var(--suave); }
+  .pega__img :global(.portada) { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.85), 0 8px 10px -4px rgba(0, 0, 0, 0.7); }
+  .pega:hover .pega__img { transform: rotate(-11deg) scale(1.18) translateY(-3px); }
+  .pega__txt { display: grid; gap: 1px; }
+  .pega__txt b { font-weight: 900; font-stretch: 66%; font-style: italic; text-transform: uppercase; font-size: clamp(1.45rem, 2.3vw, 2rem); line-height: 0.95; white-space: nowrap; }
+  .pega__txt small { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.8; }
+  @media (max-width: 560px) {
+    .pegas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; }
+    .pega { height: 100%; padding: 7px 10px 7px 7px; gap: 9px; border-width: 3px; border-radius: 14px; }
+    .pega__img { width: 32px; }
+    .pega__txt { min-width: 0; }
+    .pega__txt b { font-size: 1.14rem; white-space: normal; }
+    .pega__txt small { font-size: 0.62rem; }
+  }
+</style>

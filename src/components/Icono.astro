@@ -1,0 +1,5 @@
+---
+import { ICONOS } from '../lib/iconos.js';
+const { n, class: clase = '' } = Astro.props;
+---
+<svg class:list={['ico', clase]} viewBox="0 0 24 24" aria-hidden="true"><path d={ICONOS[n]} /></svg>

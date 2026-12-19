@@ -1,0 +1,67 @@
+/* Vitrina del inicio */
+.vitrina { position: relative; display: grid; grid-template-columns: 1fr 64px; align-items: center; gap: 0 clamp(14px, 2vw, 28px); min-height: clamp(460px, 44vw, 620px); }
+
+.vitrina__halo {
+  position: absolute; z-index: 0; left: 55%; top: 46%; width: min(112%, 640px); aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, -50%); background: var(--u); color: rgba(0, 0, 0, 0.28); overflow: hidden;
+  transition: background 0.6s var(--suave); box-shadow: 0 0 0 10px color-mix(in srgb, var(--u) 22%, transparent), 0 0 120px -10px color-mix(in srgb, var(--u) 70%, transparent);
+}
+.vitrina__halo .trama { -webkit-mask-image: linear-gradient(200deg, transparent 30%, #000 85%); mask-image: linear-gradient(200deg, transparent 30%, #000 85%); }
+
+.vitrina__jp {
+  position: absolute; z-index: 1; right: 86px; top: 0; writing-mode: vertical-rl; font: 400 clamp(1.6rem, 2.6vw, 2.5rem)/1 var(--f-jp);
+  letter-spacing: 0.12em; color: #fff; -webkit-text-stroke: 5px #000; paint-order: stroke fill; text-shadow: 4px 4px 0 #000; pointer-events: none;
+}
+
+.vitrina__escena { --ry: 22deg; --rx: 3deg; position: relative; z-index: 2; grid-column: 1; justify-self: end; align-self: start; width: clamp(210px, 23vw, 318px); margin: clamp(10px, 2.2vw, 34px) 3% 0 0; animation: libro-entra 0.75s var(--suave) both; }
+.vitrina[data-u='manga'] .vitrina__escena { --ry: -22deg; }
+/* El giro lo fija la escena (React lo mueve con el puntero); el libro lo hereda */
+.vitrina .vitrina__escena .libro { --ry: inherit; --rx: inherit; }
+@keyframes libro-entra { from { opacity: 0; transform: translateX(60px) rotate(8deg) scale(0.86); } }
+.vitrina__libro { display: block; }
+.vitrina__libro .libro__cuerpo { transition: transform 0.2s ease-out; }
+.vitrina__sello { top: -34px; left: -52px; animation: sello-entra 0.5s 0.35s var(--suave) both; }
+@keyframes sello-entra { from { opacity: 0; transform: scale(0.2) rotate(-60deg); } }
+
+.vitrina__ficha {
+  position: absolute; z-index: 3; left: 0; bottom: 0; width: min(330px, 62%); padding: 16px 18px 18px; transform: rotate(-1.6deg);
+  background: #fff; color: #000; border: 3px solid #000; border-radius: 6px; box-shadow: 7px 7px 0 var(--u);
+  animation: ficha-entra 0.55s 0.15s var(--suave) both;
+}
+[data-u='manga'] > .vitrina__ficha { box-shadow: 7px 7px 0 var(--rojo); }
+@keyframes ficha-entra { from { opacity: 0; transform: translateY(26px) rotate(-5deg); } }
+.vitrina__ficha .etq { color: #000; }
+.vitrina__ficha .etq::before { background: var(--rojo); }
+.vitrina__ficha h2 { margin-top: 6px; font-weight: 900; font-stretch: 70%; font-style: italic; text-transform: uppercase; font-size: clamp(1.35rem, 2.1vw, 1.8rem); line-height: 0.98; }
+.vitrina__ficha p { margin-top: 8px; font-size: 0.88rem; line-height: 1.38; color: #33333d; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.vitrina__compra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 12px; }
+.vitrina__compra .precio { font-size: 1.5rem; flex: none; white-space: nowrap; }
+.vitrina__compra .precio--oferta { color: var(--rojo); }
+.vitrina__compra .precio s { color: #666; }
+.vitrina__compra .btn { --b-sombra: #000; }
+
+.vitrina__minis { position: relative; z-index: 3; grid-column: 2; display: grid; gap: 12px; }
+.vitrina__minis button { position: relative; border-radius: 4px; opacity: 0.55; transition: opacity 0.2s, transform 0.25s var(--suave); }
+.vitrina__minis button:hover { opacity: 1; transform: translateX(-4px); }
+.vitrina__minis button.es-activa { opacity: 1; transform: translateX(-8px) scale(1.06); outline: 3px solid var(--amarillo); outline-offset: 3px; }
+.vitrina__minis .portada { box-shadow: 0 10px 14px -8px #000; }
+.vitrina__minis i { position: absolute; left: -3px; right: -3px; bottom: -12px; height: 4px; border-radius: 2px; background: var(--amarillo); transform-origin: left; animation: avance linear both; }
+@keyframes avance { from { transform: scaleX(0); } }
+
+/* Portátiles y tabletas en horizontal: la vitrina es estrecha, la ficha se compacta */
+@media (min-width: 1021px) and (max-width: 1240px) {
+  .vitrina__ficha { width: min(262px, 60%); padding: 13px 14px 15px; }
+  .vitrina__ficha p { font-size: 0.84rem; -webkit-line-clamp: 2; }
+  .vitrina__compra .precio { font-size: 1.32rem; }
+  .vitrina__jp { right: 78px; }
+}
+@media (max-width: 1020px) {
+  .vitrina { grid-template-columns: 1fr; min-height: 0; justify-items: center; gap: 22px; padding-top: 30px; }
+  .vitrina__halo { left: 50%; top: 190px; width: min(92vw, 430px); }
+  .vitrina__escena { justify-self: center; align-self: auto; margin: 0; width: clamp(190px, 46vw, 260px); }
+  .vitrina__jp { right: 2%; top: 20px; }
+  .vitrina__ficha { position: relative; width: min(100%, 420px); margin-top: 4px; }
+  .vitrina__minis { grid-column: 1; grid-auto-flow: column; grid-auto-columns: 52px; gap: 14px; padding-bottom: 14px; }
+  .vitrina__minis button.es-activa { transform: translateY(-6px) scale(1.06); }
+  .vitrina__minis button:hover { transform: translateY(-3px); }
+}

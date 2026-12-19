@@ -1,0 +1,84 @@
+---
+import Destacados from '../react/Destacados.jsx';
+import Icono from '../Icono.astro';
+import { PRODUCTOS, varios } from '../../datos/catalogo.js';
+import { UNIVERSOS } from '../../datos/universos.js';
+
+// Cinco portadas de universos distintos para la vitrina (React).
+const destacados = varios([
+  'must-have-batman-hush',
+  'chainsaw-man-01',
+  'marvel-gold-el-asombroso-spiderman-vol-7-la-saga-del-clon',
+  'predator-la-etapa-original-vol-1',
+  'one-piece-01',
+]);
+const etiquetas = Object.fromEntries([
+  ...UNIVERSOS.map((u) => [u.id, { nombre: u.corto || u.nombre, jp: u.jp }]),
+  ...UNIVERSOS.flatMap((u) => u.grupos.map((g) => [g.id, { nombre: g.nombre }])),
+]);
+---
+<section class="heroe">
+  <div class="heroe__fondo" aria-hidden="true">
+    <span class="rayos"></span>
+    <span class="trama"></span>
+  </div>
+
+  <div class="caja heroe__rejilla">
+    <div class="heroe__texto">
+      <p class="heroe__ante"><b>Grafam ComicShop</b><span>Medellín · más de 20 años</span></p>
+      <h1 class="pop heroe__h">El <mark>multiverso</mark> cabe en tu estante</h1>
+      <p class="heroe__bajada">
+        Cómics y mangas 100&nbsp;% originales. Marvel, DC y las series que todo el mundo está leyendo,
+        importadas directo de Panini, ECC e Ivrea y enviadas a toda Colombia.
+      </p>
+      <div class="heroe__botones">
+        <a class="btn btn--rojo" href="/catalogo/">Explorar el catálogo<Icono n="flecha" /></a>
+        <a class="btn btn--linea" href="#tomo-1">Empezar un manga</a>
+      </div>
+      <ul class="heroe__datos">
+        <li><b>+20</b><span>años entre viñetas</span></li>
+        <li><b>{PRODUCTOS.length}</b><span>títulos en catálogo</span></li>
+        <li><b>100&nbsp;%</b><span>ediciones originales</span></li>
+      </ul>
+    </div>
+
+    <!-- Vitrina · React -->
+    <Destacados client:load productos={destacados} etiquetas={etiquetas} />
+  </div>
+</section>
+
+<style>
+  .heroe { position: relative; overflow: hidden; padding: clamp(26px, 3.6vw, 52px) 0 clamp(64px, 8vw, 110px); }
+  .heroe__fondo { position: absolute; inset: 0; }
+  .heroe__fondo .rayos { color: rgba(255, 255, 255, 0.04); --cx: 74%; --cy: 46%; }
+  .heroe__fondo .trama {
+    color: var(--rojo); opacity: 0.5;
+    -webkit-mask-image: radial-gradient(ellipse 60% 70% at 0% 100%, #000, transparent 70%);
+    mask-image: radial-gradient(ellipse 60% 70% at 0% 100%, #000, transparent 70%);
+  }
+  .heroe__rejilla { position: relative; display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 70px); }
+  .heroe__ante { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 22px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--niebla); }
+  .heroe__ante b { padding: 0.36em 0.8em; border-radius: 6px; background: var(--rojo); color: #fff; letter-spacing: 0.1em; transform: rotate(-1.5deg); }
+  .heroe__h { font-size: clamp(3.3rem, 7.7vw, 7.6rem); text-wrap: balance; }
+  .heroe__bajada { max-width: 47ch; margin-top: 26px; font-size: clamp(1rem, 1.3vw, 1.18rem); color: #d8d5e0; }
+  .heroe__botones { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+  .heroe__datos { display: flex; flex-wrap: wrap; gap: 16px 38px; margin-top: 42px; padding-top: 24px; border-top: 1px solid var(--linea); }
+  .heroe__datos li { display: grid; gap: 2px; }
+  .heroe__datos b { font-weight: 900; font-stretch: 66%; font-style: italic; font-size: 2.4rem; line-height: 1; color: var(--amarillo); }
+  .heroe__datos span { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--niebla); }
+  /* Portátiles: la columna de texto es estrecha; las tres cifras siguen en una sola fila */
+  @media (min-width: 1021px) and (max-width: 1320px) {
+    .heroe__datos { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 16px 26px; }
+    .heroe__datos span { font-size: 0.7rem; letter-spacing: 0.08em; }
+  }
+  @media (max-width: 1020px) {
+    .heroe__rejilla { grid-template-columns: 1fr; }
+    .heroe__datos { margin-top: 30px; }
+  }
+  /* Celular: las tres cifras en una fila compacta, no apiladas */
+  @media (max-width: 560px) {
+    .heroe__datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 26px; padding-top: 20px; }
+    .heroe__datos b { font-size: 2rem; }
+    .heroe__datos span { font-size: 0.62rem; letter-spacing: 0.08em; line-height: 1.3; }
+  }
+</style>

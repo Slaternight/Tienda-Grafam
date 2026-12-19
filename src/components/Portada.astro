@@ -1,0 +1,8 @@
+---
+// Muestra solo la carátula: recorta el lienzo blanco que trae cada foto del sitio actual.
+import { estiloMarco, estiloImagen } from '../lib/formato.js';
+const { p, carga = 'lazy', alt, class: clase = '' } = Astro.props;
+---
+<span class:list={['portada', clase]} data-u={p.u} style={estiloMarco(p.rec)}>
+  <img src={p.img} alt={alt ?? `Portada de ${p.titulo}`} loading={carga} decoding="async" referrerpolicy="no-referrer" style={estiloImagen(p.rec)} />
+</span>

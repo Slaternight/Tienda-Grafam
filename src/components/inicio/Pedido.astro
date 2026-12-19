@@ -1,0 +1,62 @@
+---
+// Llamado rojo: «¿No lo ves aquí?». Muro de portadas a dos tintas + WhatsApp.
+import Portada from '../Portada.astro';
+import Icono from '../Icono.astro';
+import { varios } from '../../datos/catalogo.js';
+import { enlaceWhatsapp } from '../../config.js';
+
+const muro = varios([
+  'batman-la-era-oscura', 'jujutsu-kaisen-01', 'thanos-vence', 'monster-01', 'flashpoint', 'aliens-linajes',
+  'naruto-01', 'daredevil-amarillo', 'fullmetal-alchemist-01', 'must-have-superman-all-star', 'dorohedoro-01', 'marvels-x',
+  'el-castigador-sovietico-100-marvel-hc', 'one-piece-01', 'predator-coto-de-caza', 'death-note-02', 'mmh-marvel-1602', 'haikyu-01',
+]);
+---
+<section class="pedido" id="pedidos">
+  <div class="pedido__muro" aria-hidden="true">
+    {muro.map((p) => <Portada p={p} alt="" />)}
+  </div>
+
+  <div class="caja pedido__caja">
+    <div class="pedido__txt ver">
+      <p class="rotulo">Pedidos especiales</p>
+      <h2 class="pop pedido__h">¿No lo ves aquí?<br /><span>Lo buscamos por ti.</span></h2>
+      <p class="pedido__bajada">
+        Dinos el título, el tomo o el personaje. Si está en el catálogo de las editoriales que importamos,
+        te contamos precio y tiempo de llegada.
+      </p>
+      <div class="pedido__botones">
+        <a class="btn btn--tinta" href={enlaceWhatsapp('Hola, Grafam. Estoy buscando un título que no veo en la página: ')} target="_blank" rel="noopener">
+          <Icono n="whatsapp" />Pedir un título
+        </a>
+        <a class="btn btn--blanco" href="/contacto/">Escribir por el formulario</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pedido { position: relative; isolation: isolate; overflow: hidden; background: var(--rojo); color: #fff; border-block: 3px solid #000; }
+  .pedido__caja { position: relative; padding-block: clamp(64px, 9vw, 128px); }
+  .pedido__txt { max-width: 640px; }
+  .pedido :global(.rotulo) { background: var(--amarillo); color: #000; box-shadow: 3px 3px 0 #000; }
+  .pedido__h { font-size: clamp(2.9rem, 7.6vw, 6.4rem); text-shadow: 0.04em 0.04em 0 #000; }
+  .pedido__h span { color: var(--amarillo); }
+  .pedido__bajada { max-width: 46ch; margin-top: 24px; font-size: clamp(1rem, 1.35vw, 1.2rem); font-weight: 500; }
+  .pedido__botones { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+  .pedido__botones :global(.btn--tinta) { --b-sombra: var(--amarillo); }
+  .pedido__botones :global(.btn--blanco) { --b-sombra: #000; }
+
+  /* Muro de portadas a dos tintas (rojo + negro) */
+  .pedido__muro {
+    position: absolute; z-index: -1; top: 50%; right: -6%; width: min(62%, 900px);
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; align-items: center;
+    transform: translateY(-50%) rotate(-9deg) scale(1.12);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%); mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
+  }
+  .pedido__muro :global(.portada) { background: var(--rojo); box-shadow: 0 0 0 2px #000, 6px 6px 0 rgba(0, 0, 0, 0.55); border-radius: 2px; }
+  .pedido__muro :global(.portada img) { filter: grayscale(1) contrast(1.25) brightness(1.05); mix-blend-mode: multiply; }
+  .pedido__muro :global(.portada:nth-child(6n + 2)), .pedido__muro :global(.portada:nth-child(6n + 4)), .pedido__muro :global(.portada:nth-child(6n)) { transform: translateY(26%); }
+  @media (max-width: 820px) {
+    .pedido__muro { width: 150%; right: -40%; opacity: 0.4; -webkit-mask-image: none; mask-image: none; }
+  }
+</style>

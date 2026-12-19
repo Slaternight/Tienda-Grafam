@@ -1,0 +1,170 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/archivo/wdth-italic.css';
+import '@fontsource/bangers/latin-400.css';
+import '@fontsource/kaushan-script/latin-400.css';
+// Por rangos Unicode: el navegador solo baja los trozos con los kanas y kanjis que se usan.
+import '@fontsource/dela-gothic-one/400.css';
+import '../styles/base.css';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+import Icono from '../components/Icono.astro';
+import Carrito from '../components/react/Carrito.jsx';
+import Buscador from '../components/vue/Buscador.vue';
+import { estallido } from '../lib/iconos.js';
+import { enlaceWhatsapp } from '../config.js';
+
+const {
+  titulo = 'Grafam ComicShop · Cómics y mangas originales en Colombia',
+  descripcion = 'Marvel, DC y manga 100 % originales. Más de 20 años importando cómics a Colombia, con envíos a todo el país desde Medellín.',
+} = Astro.props;
+---
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{titulo}</title>
+<meta name="description" content={descripcion}>
+<meta name="theme-color" content="#09090e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://grafam.com.co">
+<style is:inline set:html={`:root{--estallido:${estallido()}}`}></style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<Encabezado />
+
+<main id="contenido">
+  <slot />
+</main>
+
+<Pie />
+
+<a class="wa" href={enlaceWhatsapp('Hola, Grafam. Vengo de la página web.')} target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+  <Icono n="whatsapp" />
+</a>
+
+<!-- Carrito · React -->
+<Carrito client:only="react" />
+<!-- Buscador · Vue -->
+<Buscador client:idle />
+
+<script>
+  import { agregar, alternarFavorito, favoritos, unidades, cajonAbierto, buscadorAbierto } from '../lib/tienda.js';
+
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- Clics en botones del HTML estático (tarjetas, encabezado, carriles) ---
+  document.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t) return;
+
+    const ag = t.closest<HTMLElement>('[data-agregar]');
+    if (ag) {
+      e.preventDefault();
+      agregar(ag.dataset.agregar!, Number(ag.dataset.cantidad) || 1);
+      ag.classList.add('hecho');
+      setTimeout(() => ag.classList.remove('hecho'), 900);
+      return;
+    }
+    const fv = t.closest<HTMLElement>('[data-fav]');
+    if (fv) { e.preventDefault(); alternarFavorito(fv.dataset.fav!); return; }
+    if (t.closest('[data-abrir-carrito]')) { cajonAbierto.set(true); return; }
+    if (t.closest('[data-abrir-buscador]')) { buscadorAbierto.set(true); return; }
+
+    const mv = t.closest<HTMLElement>('[data-carril-mover]');
+    if (mv) {
+      const pista = mv.closest('[data-carril]')?.querySelector<HTMLElement>('[data-pista]');
+      pista?.scrollBy({ left: Number(mv.dataset.carrilMover) * pista.clientWidth * 0.8, behavior: quieto ? 'auto' : 'smooth' });
+      return;
+    }
+    if (t.closest('[data-menu-abrir]')) { menu(true); return; }
+    if (t.closest('[data-menu-cerrar]') || (t.closest('#menu') && t.closest('a'))) { menu(false); }
+  });
+
+  // --- Menú del celular ---
+  const panel = document.getElementById('menu');
+  function menu(abrir: boolean) {
+    if (!panel) return;
+    panel.hidden = !abrir;
+    document.documentElement.style.overflow = abrir ? 'hidden' : '';
+    document.querySelector('[data-menu-abrir]')?.setAttribute('aria-expanded', String(abrir));
+    if (abrir) panel.querySelector<HTMLElement>('[data-menu-cerrar]')?.focus();
+  }
+
+  // --- Atajos de teclado: «/» abre el buscador ---
+  addEventListener('keydown', (e) => {
+    const el = e.target as HTMLElement;
+    const escribiendo = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+    if (e.key === '/' && !escribiendo) { e.preventDefault(); buscadorAbierto.set(true); }
+    if (e.key === 'Escape' && panel && !panel.hidden) menu(false);
+  });
+
+  // --- Contadores del encabezado ---
+  const carro = document.querySelector('.cab__carro');
+  let antes = -1;
+  unidades.subscribe((n) => {
+    document.querySelectorAll<HTMLElement>('[data-cuenta-carro]').forEach((b) => { b.textContent = String(n); b.hidden = n === 0; });
+    if (antes >= 0 && n > antes && carro) { carro.classList.remove('salta'); void (carro as HTMLElement).offsetWidth; carro.classList.add('salta'); }
+    antes = n;
+  });
+  favoritos.subscribe((lista) => {
+    const l = lista || [];
+    document.querySelectorAll<HTMLElement>('[data-cuenta-fav]').forEach((b) => { b.textContent = String(l.length); b.hidden = l.length === 0; });
+    document.querySelectorAll<HTMLElement>('[data-fav]').forEach((b) => b.setAttribute('aria-pressed', String(l.includes(b.dataset.fav!))));
+  });
+
+  // --- Encabezado fijo y mensajes de la tira ---
+  const cab = document.getElementById('cab');
+  const alDesplazar = () => cab?.classList.toggle('cab--fija', scrollY > 40);
+  addEventListener('scroll', alDesplazar, { passive: true });
+  alDesplazar();
+
+  const tira = document.querySelector<HTMLElement>('[data-avisos]');
+  if (tira && !quieto) {
+    const avisos: string[] = JSON.parse(tira.dataset.avisos || '[]');
+    let k = 0;
+    setInterval(() => {
+      tira.classList.add('sale');
+      setTimeout(() => { k = (k + 1) % avisos.length; tira.textContent = avisos[k]; tira.classList.remove('sale'); }, 360);
+    }, 4200);
+  }
+
+  // --- Flechas de los carriles ---
+  document.querySelectorAll<HTMLElement>('[data-carril]').forEach((c) => {
+    const pista = c.querySelector<HTMLElement>('[data-pista]');
+    const [ant, sig] = Array.from(c.querySelectorAll<HTMLButtonElement>('[data-carril-mover]'));
+    if (!pista || !ant || !sig) return;
+    const revisar = () => {
+      ant.disabled = pista.scrollLeft < 8;
+      sig.disabled = pista.scrollLeft + pista.clientWidth > pista.scrollWidth - 8;
+    };
+    pista.addEventListener('scroll', revisar, { passive: true });
+    addEventListener('resize', revisar);
+    revisar();
+  });
+
+  // --- Aparición al entrar en pantalla ---
+  const bloques = document.querySelectorAll('.ver');
+  if ('IntersectionObserver' in window && !quieto) {
+    document.documentElement.classList.add('anima');
+    const obs = new IntersectionObserver((es) => {
+      es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('visto'); obs.unobserve(x.target); } });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    bloques.forEach((b) => obs.observe(b));
+  }
+</script>
+
+<style>
+  .wa {
+    position: fixed; z-index: 55; right: clamp(10px, 2vw, 24px); bottom: clamp(10px, 2vw, 24px); display: grid; place-items: center;
+    width: 52px; height: 52px; border-radius: 50%; background: #25d366; color: #06310f; border: 3px solid #000; box-shadow: 4px 4px 0 #000;
+    transition: transform 0.18s var(--suave), box-shadow 0.18s var(--suave);
+  }
+  .wa:hover { transform: translate(-2px, -2px) rotate(-8deg); box-shadow: 6px 6px 0 #000; }
+  .wa :global(.ico) { width: 28px; height: 28px; stroke-width: 1.8; }
+</style>
+</body>
+</html>

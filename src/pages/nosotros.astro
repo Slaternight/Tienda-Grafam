@@ -1,0 +1,198 @@
+---
+import Base from '../layouts/Base.astro';
+import Portada from '../components/Portada.astro';
+import Icono from '../components/Icono.astro';
+import Formatos from '../components/vue/Formatos.vue';
+import { PRODUCTOS, varios } from '../datos/catalogo.js';
+import { EDITORIALES } from '../datos/editoriales.js';
+import { UNIVERSOS, urlCatalogo } from '../datos/universos.js';
+import { enlaceWhatsapp } from '../config.js';
+
+const mosaico = varios([
+  'must-have-batman-hush', 'one-piece-01', 'marvel-gold-el-asombroso-spiderman-vol-2-si-este-es-mi-destino',
+  'predator-la-etapa-original-vol-1', 'sailor-moon-01-reedicion', 'thanos-vence',
+  'monster-01', 'must-have-superman-all-star', 'aliens-linajes',
+]);
+
+const hacemos = [
+  { n: '01', tit: 'Importamos', txt: 'Traemos los títulos directamente desde las editoriales en España y Argentina.' },
+  { n: '02', tit: 'Vendemos', txt: 'Al lector y al coleccionista, en la tienda en línea y por WhatsApp.' },
+  { n: '03', tit: 'Distribuimos', txt: 'Llevamos cómics, mangas y novelas gráficas a todo el país.' },
+];
+---
+<Base
+  titulo="Nosotros · Grafam ComicShop"
+  descripcion="Más de 20 años importando y distribuyendo cómics, mangas y novelas gráficas originales en Colombia. Conoce a la Familia Grafam, las editoriales y la guía de formatos."
+>
+  <section class="nos">
+    <span class="trama nos__trama" aria-hidden="true"></span>
+    <div class="caja nos__rejilla">
+      <div>
+        <nav class="migas" aria-label="Ruta"><a href="/">Inicio</a><span>/</span><b>Nosotros</b></nav>
+        <p class="rotulo">Quiénes somos</p>
+        <h1 class="pop nos__h">Más de 20 años <mark>entre viñetas</mark></h1>
+        <p class="nos__bajada">
+          Grafam ComicShop es una empresa colombiana con sede en Medellín. Llevamos más de dos décadas
+          importando, vendiendo y distribuyendo cómics, mangas, novelas gráficas y libros de ilustración.
+        </p>
+        <ul class="nos__datos">
+          <li><b>+20</b><span>años de experiencia</span></li>
+          <li><b>{EDITORIALES.length}</b><span>sellos editoriales</span></li>
+          <li><b>{PRODUCTOS.length}</b><span>títulos en línea</span></li>
+        </ul>
+      </div>
+      <div class="nos__mosaico" aria-hidden="true">
+        {mosaico.map((p) => <Portada p={p} alt="" carga="eager" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--papel">
+    <div class="caja">
+      <header class="tit">
+        <div>
+          <p class="rotulo">Del puerto a tu estante</p>
+          <h2 class="pop tit__h">Lo que <mark>hacemos</mark></h2>
+        </div>
+      </header>
+      <ol class="pasos">
+        {hacemos.map((h) => (
+          <li class="paso ver">
+            <span class="paso__n pop" aria-hidden="true">{h.n}</span>
+            <h3>{h.tit}</h3>
+            <p>{h.txt}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec familia">
+    <span class="rayos familia__rayos" aria-hidden="true"></span>
+    <div class="caja familia__rejilla">
+      <div class="globo ver">
+        <p class="pop">«¿Por dónde empiezo a leer a Batman?»</p>
+        <p>Esa pregunta nos la sabemos de memoria. Y nos encanta responderla.</p>
+      </div>
+      <div class="ver">
+        <p class="rotulo">Familia Grafam</p>
+        <h2 class="pop tit__h">Fans que <mark>atienden</mark> fans</h2>
+        <p class="familia__txt">
+          Detrás de cada pedido hay un equipo que lee, colecciona y discute de cómics tanto como tú.
+          Por eso podemos recomendarte un primer manga, ayudarte a completar una colección o encontrar
+          el regalo para alguien que ya lo leyó todo.
+        </p>
+        <a class="btn" href={enlaceWhatsapp('Hola, Grafam. Necesito una recomendación.')} target="_blank" rel="noopener"><Icono n="whatsapp" />Pide una recomendación</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--tinta-2" id="editoriales">
+    <div class="caja">
+      <header class="tit">
+        <div>
+          <p class="rotulo">Importación directa</p>
+          <h2 class="pop tit__h">Las <mark>editoriales</mark></h2>
+          <p class="tit__txt">Trabajamos con los sellos que publican en español lo mejor de Marvel, DC y el manga.</p>
+        </div>
+      </header>
+      <ul class="eds">
+        {EDITORIALES.map((e) => (
+          <li class="ed ver" data-u={e.u}>
+            <span class="ed__pais">{e.pais}</span>
+            <h3 class="pop">{e.nombre}</h3>
+            <p>{e.txt}</p>
+            {e.exclusivo && <em>Distribuidor exclusivo para Colombia</em>}
+            <a href={urlCatalogo({ u: e.u })}>Ver {UNIVERSOS.find((u) => u.id === e.u).nombre}<Icono n="flecha" /></a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec sec--papel" id="formatos">
+    <div class="caja">
+      <header class="tit">
+        <div>
+          <p class="rotulo">Para que no te enredes</p>
+          <h2 class="pop tit__h">Guía de <mark>formatos</mark></h2>
+          <p class="tit__txt">¿Deluxe, pasta dura, grapa, máximum? Elige un formato y mira en qué cambia.</p>
+        </div>
+      </header>
+      <!-- Guía interactiva · Vue -->
+      <Formatos client:visible />
+    </div>
+  </section>
+
+  <section class="sec cierre">
+    <div class="caja cierre__caja">
+      <h2 class="pop cierre__h">¿Listo para la <mark>siguiente página</mark>?</h2>
+      <div class="cierre__botones">
+        <a class="btn btn--rojo" href="/catalogo/">Explorar el catálogo<Icono n="flecha" /></a>
+        <a class="btn btn--linea" href="/contacto/">Hablar con la tienda</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .migas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 26px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--niebla); }
+  .migas a:hover { color: var(--amarillo); }
+  .migas span { opacity: 0.4; }
+  .migas b { color: var(--papel); }
+
+  .nos { position: relative; overflow: hidden; padding: clamp(22px, 3vw, 40px) 0 clamp(64px, 8vw, 110px); }
+  .nos__trama { color: var(--rojo); opacity: 0.4; -webkit-mask-image: radial-gradient(ellipse 50% 70% at 0% 100%, #000, transparent 70%); mask-image: radial-gradient(ellipse 50% 70% at 0% 100%, #000, transparent 70%); }
+  .nos__rejilla { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+  .nos__h { font-size: clamp(3rem, 7.6vw, 7rem); }
+  .nos__bajada { max-width: 50ch; margin-top: 26px; font-size: clamp(1.05rem, 1.4vw, 1.25rem); color: #d8d5e0; }
+  .nos__datos { display: flex; flex-wrap: wrap; gap: 16px 40px; margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--linea); }
+  .nos__datos li { display: grid; gap: 2px; }
+  .nos__datos b { font-weight: 900; font-stretch: 66%; font-style: italic; font-size: 2.6rem; line-height: 1; color: var(--amarillo); }
+  .nos__datos span { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--niebla); }
+  .nos__mosaico { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: center; transform: rotate(4deg); }
+  .nos__mosaico :global(.portada:nth-child(3n + 2)) { transform: translateY(-9%); }
+  .nos__mosaico :global(.portada) { box-shadow: 0 0 0 2px #000, 8px 8px 0 rgba(255, 214, 10, 0.9); }
+  .nos__mosaico :global(.portada:nth-child(even)) { box-shadow: 0 0 0 2px #000, 8px 8px 0 var(--rojo); }
+
+  .pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: paso; }
+  .paso { position: relative; padding: 26px 24px 28px; border-radius: 18px; background: #fff; border: 3px solid #000; box-shadow: 6px 6px 0 #000; }
+  .paso:nth-child(2) { transform: translateY(16px) rotate(0.6deg); }
+  .paso__n { display: block; font-size: 4.2rem; color: var(--rojo); text-shadow: 3px 3px 0 #000; }
+  .paso h3 { margin-top: 10px; font-weight: 900; font-stretch: 70%; font-style: italic; text-transform: uppercase; font-size: 2rem; line-height: 1; }
+  .paso p { margin-top: 10px; color: var(--grafito); }
+
+  .familia { overflow: hidden; }
+  .familia__rayos { color: rgba(255, 255, 255, 0.035); --cx: 20%; --cy: 50%; }
+  .familia__rejilla { position: relative; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(40px, 6vw, 90px); align-items: center; }
+  .familia .globo { transform: rotate(-2.5deg); }
+  .familia .globo .pop { font-size: clamp(2rem, 4.4vw, 3.6rem); }
+  .familia .globo p + p { margin-top: 14px; font-weight: 600; font-size: 1.05rem; }
+  .familia__txt { max-width: 50ch; margin: 20px 0 28px; font-size: 1.1rem; color: var(--niebla); }
+
+  .eds { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .ed { display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 18px; background: var(--tinta-3); border: 1px solid var(--linea); border-top: 6px solid var(--u); transition: transform 0.25s var(--suave), border-color 0.25s; }
+  .ed:hover { transform: translateY(-5px); }
+  .ed__pais { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--u-claro); }
+  .ed h3 { font-size: 2.1rem; }
+  .ed p { color: var(--niebla); font-size: 0.95rem; }
+  .ed em { align-self: flex-start; padding: 0.35em 0.7em; border-radius: 6px; background: var(--amarillo); color: #000; font-style: normal; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+  .ed a { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 10px; font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+  .ed a:hover { color: var(--u-claro); }
+
+  .cierre__caja { display: grid; justify-items: center; gap: 30px; text-align: center; }
+  .cierre__h { font-size: clamp(2.6rem, 7vw, 6rem); max-width: 14ch; }
+  .cierre__botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+
+  @media (max-width: 900px) {
+    .nos__rejilla, .familia__rejilla { grid-template-columns: 1fr; }
+    /* width explícito: con márgenes automáticos la rejilla ya no se estira sola */
+    .nos__mosaico { width: min(100%, 440px); margin-inline: auto; }
+    .pasos { grid-template-columns: 1fr; }
+    .paso:nth-child(2) { transform: none; }
+  }
+  @media (max-width: 560px) {
+    .nos__mosaico { gap: 12px; margin-top: 6px; }
+    .nos__mosaico :global(.portada:nth-child(n + 7)) { display: none; }
+  }
+</style>

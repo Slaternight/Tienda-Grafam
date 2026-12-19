@@ -1,0 +1,41 @@
+---
+// Tarjeta de producto. Los botones no llevan JS propio: el guion global de Base.astro
+// escucha [data-agregar] y [data-fav] y habla con el estado compartido (lib/tienda.js).
+import Portada from './Portada.astro';
+import Icono from './Icono.astro';
+import { precio } from '../lib/formato.js';
+import { nombreGrupo, nombreUniverso } from '../datos/universos.js';
+import { enlaceWhatsapp } from '../config.js';
+
+// `etiqueta` cambia el sello automático («¡Nuevo!», descuento) por un texto propio, p. ej. «Tomo 1».
+const { p, sello = true, etiqueta = '', carga = 'lazy' } = Astro.props;
+const marca = !sello
+  ? null
+  : p.dcto
+    ? { txt: `-${p.dcto}%`, clase: 'sello--rojo' }
+    : etiqueta
+      ? { txt: etiqueta, clase: 'sello--tinta' }
+      : p.nuevo
+        ? { txt: '¡Nuevo!', clase: '' }
+        : null;
+---
+<article class="tarjeta" data-u={p.u}>
+  <div class="tarjeta__marco">
+    {marca && <span class="sello-sombra"><span class:list={['sello', marca.clase]}>{marca.txt}</span></span>}
+    <Portada p={p} carga={carga} />
+  </div>
+  <div class="tarjeta__repisa"></div>
+  <div class="tarjeta__info">
+    <span class="etq">{nombreUniverso(p.u)} · {nombreGrupo(p.g)}</span>
+    <h3 class="tarjeta__tit"><a href={`/producto/${p.slug}/`}>{p.titulo}</a></h3>
+    <div class="tarjeta__pie">
+      {p.precio
+        ? <span class:list={['precio', { 'precio--oferta': p.dcto }]}>{precio(p.precio)}{p.dcto > 0 && <s>{precio(p.antes)}</s>}</span>
+        : <span class="precio precio--consulta">Consultar</span>}
+      {p.precio
+        ? <button class="tarjeta__mas" type="button" data-agregar={p.slug} aria-label={`Añadir ${p.titulo} al carrito`}><Icono n="mas" /></button>
+        : <a class="tarjeta__mas" href={enlaceWhatsapp(`Hola Grafam, quiero saber el precio de «${p.titulo}».`)} target="_blank" rel="noopener" aria-label={`Preguntar por ${p.titulo} en WhatsApp`}><Icono n="whatsapp" /></a>}
+    </div>
+  </div>
+  <button class="tarjeta__fav" type="button" data-fav={p.slug} aria-pressed="false" aria-label={`Guardar ${p.titulo} en favoritos`}><Icono n="corazon" /></button>
+</article>

@@ -1,0 +1,16 @@
+---
+// Libro en 3D hecho con CSS: portada, lomo del color del universo y canto de hojas.
+import Portada from './Portada.astro';
+const { p, carga = 'lazy', grosor, class: clase = '' } = Astro.props;
+const estilo = grosor ? `--grosor:${grosor}px` : undefined;
+---
+<div class:list={['libro', clase]} data-u={p.u} style={estilo}>
+  <div class="libro__cuerpo" style={`aspect-ratio:${p.rec.ar}`}>
+    <span class="libro__contra"></span>
+    <span class="libro__lomo"></span>
+    <span class="libro__hojas"></span>
+    <span class="libro__canto"></span>
+    <span class="libro__tapa"><Portada p={p} carga={carga} /></span>
+  </div>
+  <span class="libro__sombra"></span>
+</div>

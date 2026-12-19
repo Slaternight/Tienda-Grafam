@@ -1,0 +1,57 @@
+---
+import Tarjeta from '../Tarjeta.astro';
+import Carril from '../Carril.astro';
+import Icono from '../Icono.astro';
+import { PRODUCTOS, varios } from '../../datos/catalogo.js';
+import { urlCatalogo } from '../../datos/universos.js';
+
+// Una muestra variada de la última tanda (en el catálogo completo salen en orden de llegada).
+const muestra = varios([
+  'superman-por-el-manana-deluxe',
+  'marvel-saga-el-castigador-vol-1-el-nacimiento',
+  'predator-la-ultima-caceria',
+  'batman-failsafe',
+  'thanos-vence',
+  'alien-what-if',
+  'must-have-batman-hush',
+  'spiderman-2099-la-coleccion-completa-vol-1',
+  'daredevil-amarillo',
+  'batman-ciudad-de-locura',
+  'aliens-linajes',
+  'must-have-superman-all-star',
+  'marvels-ruinas',
+  'flash-ano-uno',
+  'vota-a-loki',
+  'injustice-ano-cero',
+]);
+const total = PRODUCTOS.filter((p) => p.nuevo).length;
+---
+<section class="sec sec--tinta-2 novedades" id="novedades">
+  <span class="trama novedades__trama" aria-hidden="true"></span>
+  <div class="caja">
+    <header class="tit ver">
+      <div>
+        <p class="rotulo">Salidos de la caja</p>
+        <h2 class="pop tit__h">Recién <mark>llegados</mark></h2>
+        <p class="tit__txt">La última importación ya está en la bodega: {total} títulos nuevos de Marvel, DC, Aliens y Predator.</p>
+      </div>
+      <a class="tit__mas" href={urlCatalogo({ nuevo: 1 })}>Ver las {total} novedades<Icono n="flecha" /></a>
+    </header>
+
+    <div class="ver">
+      <Carril etiqueta="Novedades">
+        {muestra.map((p) => <Tarjeta p={p} />)}
+      </Carril>
+    </div>
+  </div>
+</section>
+
+<style>
+  .novedades { overflow: hidden; }
+  .novedades__trama {
+    color: var(--amarillo); opacity: 0.16;
+    -webkit-mask-image: radial-gradient(ellipse 50% 80% at 100% 0%, #000, transparent 70%);
+    mask-image: radial-gradient(ellipse 50% 80% at 100% 0%, #000, transparent 70%);
+  }
+  .novedades .caja { position: relative; }
+</style>

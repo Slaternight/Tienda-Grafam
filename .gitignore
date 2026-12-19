@@ -1,0 +1,11 @@
+node_modules
+dist
+.astro
+
+# Claves locales, si más adelante se conecta la tienda
+.env
+.env.*
+
+# Material de trabajo que no es parte del sitio
+capturas
+figma

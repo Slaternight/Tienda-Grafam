@@ -1,0 +1,79 @@
+---
+import Logo from './Logo.astro';
+import Icono from './Icono.astro';
+import { UNIVERSOS, urlCatalogo } from '../datos/universos.js';
+import { TIENDA, enlaceWhatsapp } from '../config.js';
+
+const cinta = ['Marvel', 'DC', 'Manga', 'Aliens', 'Predator', 'Panini', 'ECC', 'Ivrea', 'Originales'];
+const anio = 2026;
+---
+<footer class="pie">
+  <div class="cinta" aria-hidden="true">
+    <div class="cinta__fila">{[...cinta, ...cinta, ...cinta, ...cinta].map((t) => <span>{t}</span>)}</div>
+  </div>
+
+  <div class="caja pie__rejilla">
+    <div class="pie__marca">
+      <Logo />
+      <p>Más de 20 años importando y distribuyendo cómics, mangas y novelas gráficas originales en toda Colombia.</p>
+      <ul class="pie__redes">
+        {TIENDA.redes.map((r) => (
+          <li><a href={r.url} target="_blank" rel="noopener" aria-label={`${r.nombre}: ${r.usuario}`}><Icono n={r.id} /></a></li>
+        ))}
+      </ul>
+    </div>
+
+    <nav class="pie__col" aria-label="Catálogo">
+      <h2>Catálogo</h2>
+      <ul>
+        {UNIVERSOS.map((u) => <li><a href={urlCatalogo({ u: u.id })}>{u.nombre}</a></li>)}
+        <li><a href={urlCatalogo({ nuevo: 1 })}>Novedades</a></li>
+        <li><a href={urlCatalogo({ oferta: 1 })}>Ofertas</a></li>
+      </ul>
+    </nav>
+
+    <nav class="pie__col" aria-label="La tienda">
+      <h2>La tienda</h2>
+      <ul>
+        <li><a href="/nosotros/">Quiénes somos</a></li>
+        <li><a href="/nosotros/#editoriales">Editoriales</a></li>
+        <li><a href="/nosotros/#formatos">Guía de formatos</a></li>
+        <li><a href="/contacto/">Contacto</a></li>
+        <li><a href="/contacto/#devoluciones">Política de devoluciones</a></li>
+      </ul>
+    </nav>
+
+    <div class="pie__col pie__contacto">
+      <h2>Escríbenos</h2>
+      <ul>
+        <li><Icono n="whatsapp" /><a href={enlaceWhatsapp()} target="_blank" rel="noopener">{TIENDA.telefono}</a></li>
+        <li><Icono n="correo" /><a href={`mailto:${TIENDA.correo}`}>{TIENDA.correo}</a></li>
+        <li><Icono n="mapa" /><a href={TIENDA.mapa} target="_blank" rel="noopener">{TIENDA.direccion}<br />{TIENDA.sector}</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="caja pie__base">
+    <p>© {anio} Grafam ComicShop · Medellín, Colombia</p>
+    <p class="pie__nota">Propuesta de rediseño · maqueta visual. Las portadas y marcas pertenecen a sus editoriales.</p>
+  </div>
+</footer>
+
+<style>
+  .pie { background: var(--tinta-2); border-top: 1px solid var(--linea); }
+  .pie__rejilla { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.4fr; gap: 40px 32px; padding-block: clamp(44px, 6vw, 72px); }
+  .pie__marca p { max-width: 34ch; margin-top: 18px; color: var(--niebla); font-size: 0.95rem; }
+  .pie__redes { display: flex; gap: 10px; margin-top: 22px; }
+  .pie__redes a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--linea); transition: 0.15s; }
+  .pie__redes a:hover { background: var(--amarillo); border-color: var(--amarillo); color: #000; transform: translateY(-3px) rotate(-4deg); }
+  .pie__col h2 { margin-bottom: 16px; font: 400 1.25rem/1 var(--f-comic); letter-spacing: 0.06em; color: var(--amarillo); text-transform: uppercase; }
+  .pie__col ul { display: grid; gap: 10px; }
+  .pie__col a { color: var(--niebla); transition: color 0.15s; }
+  .pie__col a:hover { color: #fff; }
+  .pie__contacto li { display: flex; gap: 10px; align-items: flex-start; }
+  .pie__contacto :global(.ico) { margin-top: 3px; color: var(--rojo); }
+  .pie__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 20px; border-top: 1px solid var(--linea); font-size: 0.82rem; color: var(--niebla); }
+  .pie__nota { opacity: 0.75; }
+  @media (max-width: 900px) { .pie__rejilla { grid-template-columns: 1fr 1fr; } .pie__marca { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .pie__rejilla { grid-template-columns: 1fr; } }
+</style>
